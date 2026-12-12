@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="動畫影片：5nm、3nm、2nm 電晶體的結構、重要參數、製程，以及與傳統平面 MOSFET 的差別（FinFET → GAA 奈米片）。中英雙語字幕與旁白。">
+<title>5nm · 3nm · 2nm 電晶體結構動畫影片</title>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Same palette and type as the MOSFET Carrier Flow lab console, plus layer colours for FinFET / GAA. All colours are hex so the canvas can mix them. */
+:root{
+  --bg:#0b0f15; --panel:#121821; --panel2:#18202b; --line:#253041; --fg:#e7edf5; --muted:#8693a6;
+  --accent:#f2b434; --accent-ink:#1a1305;
+  --electron:#4da3ff; --hole:#ff7a6b; --channel:#2dd4bf; --oxide:#8b7bf0; --metal:#c3ccd8;
+  --sub:#1f2a3a; --fin:#5b7ea8; --sti:#3a4658; --poly:#c48a4f; --sige:#e07ad0; --spacer:#7f8a9c;
+  --epin:#2f6fb8; --epip:#c65a4e; --deplete:#7c8aa3; --edge:#00000066; --ild:#4a5568;
+  --f-display:"Bricolage Grotesque","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,"Microsoft JhengHei",monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#f0f3f7; --line:#d5dce6; --fg:#121a24; --muted:#586577;
+  --accent:#b77a0b; --accent-ink:#ffffff;
+  --electron:#1d6fd6; --hole:#d8453a; --channel:#0d9a87; --oxide:#6650d0; --metal:#9aa6b6;
+  --sub:#d9e0ea; --fin:#7fa3cc; --sti:#bcc6d4; --poly:#d29a5e; --sige:#d35fc0; --spacer:#9aa4b3;
+  --epin:#5f9be0; --epip:#e0857a; --deplete:#8a97ad; --edge:#00000040; --ild:#c9d1dc;
+  color-scheme:light;
+}}
+:root[data-theme="light"]{
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#f0f3f7; --line:#d5dce6; --fg:#121a24; --muted:#586577;
+  --accent:#b77a0b; --accent-ink:#ffffff;
+  --electron:#1d6fd6; --hole:#d8453a; --channel:#0d9a87; --oxide:#6650d0; --metal:#9aa6b6;
+  --sub:#d9e0ea; --fin:#7fa3cc; --sti:#bcc6d4; --poly:#d29a5e; --sige:#d35fc0; --spacer:#9aa4b3;
+  --epin:#5f9be0; --epip:#e0857a; --deplete:#8a97ad; --edge:#00000040; --ild:#c9d1dc;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;transition:background .25s,color .25s}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.brandbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brandbar h1{font-family:var(--f-display);font-weight:700;font-size:1.35rem;margin:0;letter-spacing:-.01em;min-width:0}
+.brandbar h1 small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.75rem;color:var(--muted);letter-spacing:.02em}
+.hdr-icons{display:flex;gap:8px;flex:none}
+.iconbtn{font:600 .85rem var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.iconbtn:hover{border-color:var(--accent)}
+.iconbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.player{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.player canvas{width:100%;height:100%;display:block;cursor:pointer}
+.player:fullscreen{border-radius:0;border:0;background:#000;display:grid;place-items:center}
+.player:fullscreen canvas{width:auto;height:auto;max-width:100vw;max-height:100vh;aspect-ratio:16/9}
+.bigplay{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:44px;cursor:pointer;box-shadow:0 10px 40px #0007;display:grid;place-items:center;padding-left:8px}
+.bigplay[hidden]{display:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.controls .play{min-width:48px;justify-content:center;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.time{font:500 .85rem var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scrub{position:relative;flex:1 1 260px;min-width:200px;height:28px;display:flex;align-items:center}
+.scrub input{width:100%;accent-color:var(--accent);margin:0;position:relative;z-index:2;background:transparent}
+.marks{position:absolute;left:0;right:0;top:50%;height:14px;transform:translateY(-50%);pointer-events:none;z-index:1}
+.marks i{position:absolute;top:0;width:2px;height:14px;background:var(--muted);opacity:.55}
+select{font:600 .85rem var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stepper{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.stepper button{font:500 .8rem var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.stepper button.on{border-color:var(--accent);color:var(--accent)}
+.note{color:var(--muted);font-size:.82rem;margin:0;text-align:center}
+.hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:200;width:min(440px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:14px 44px 14px 16px;box-shadow:0 10px 40px #0006;font-size:.9rem}
+.hint ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.hint button{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:4px 8px}
+.note a{color:var(--accent)}
+.rec-on{border-color:var(--hole)!important;color:var(--hole)!important}
+@media (max-width:560px){.brandbar h1{font-size:1.1rem}.iconbtn{padding:8px 9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brandbar">
+    <h1 id="h-title">5nm · 3nm · 2nm 電晶體<small id="h-sub">平面 → FinFET → GAA 奈米片 · 結構 · 參數 · 製程</small></h1>
+    <div class="hdr-icons">
+      <button class="iconbtn" id="lang" type="button"><span id="lang-lab">EN</span></button>
+      <button class="iconbtn" id="theme" type="button" aria-label="切換色彩主題">◐</button>
+    </div>
+  </header>
+
+  <div class="player" id="player">
+    <canvas id="cv" width="1920" height="1080" aria-label="動畫影片：5nm、3nm、2nm 電晶體結構"></canvas>
+    <button class="bigplay" id="bigplay" type="button" aria-label="播放">▶</button>
+  </div>
+
+  <div class="controls">
+    <button class="iconbtn play" id="play" type="button" aria-label="播放">▶</button>
+    <span class="time" id="time">0:00 / 0:00</span>
+    <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="seek" min="0" max="10000" step="1" value="0" aria-label="進度"></div>
+    <select id="speed" aria-label="速度"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button class="iconbtn" id="narr" type="button" aria-pressed="false">🔊 <span id="narr-lab">旁白</span></button>
+    <button class="iconbtn" id="cc" type="button" aria-pressed="true">CC</button>
+    <button class="iconbtn" id="fs" type="button">⛶</button>
+    <button class="iconbtn" id="rec" type="button">⏺ <span id="rec-lab">錄製 WebM</span></button>
+  </div>
+
+  <nav class="stepper" id="chapters" aria-label="章節"></nav>
+  <p class="note" id="dl"></p>
+  <p class="note" id="note"></p>
+  <div class="hint" id="hint" role="status" hidden><b></b><ul></ul><button id="hint-x" type="button">✕</button></div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const W = 1920, H = 1080;
+
+/* ---------- language ---------- */
+let lang = "zh";
+try { lang = localStorage.getItem("lang") || "zh"; } catch (e) {}
+if (lang !== "zh" && lang !== "en") lang = "zh";
+const L = (zh, en) => lang === "zh" ? zh : en;
+
+/* ---------- colours ---------- */
+const C = {};
+const KEYS = ["bg","panel","panel2","line","fg","muted","accent","accent-ink","electron","hole","channel","oxide","metal","sub","fin","sti","poly","sige","spacer","epin","epip","deplete","edge","ild"];
+function readColors(){
+  const cs = getComputedStyle(document.documentElement);
+  KEYS.forEach(k => C[k.replace("-","_")] = cs.getPropertyValue("--" + k).trim());
+  C.dark = lum(C.bg) < 0.5;
+}
+function hex(c){ c = c.replace("#",""); if (c.length === 3) c = c.split("").map(x=>x+x).join(""); return [0,2,4].map(i=>parseInt(c.substr(i,2),16)); }
+function lum(c){ const [r,g,b] = hex(c); return (0.299*r+0.587*g+0.114*b)/255; }
+function mix(a, b, k){ const A = hex(a), B = hex(b); return "rgb(" + A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(",") + ")"; }
+function rgba(c, a){ const [r,g,b] = hex(c); return `rgba(${r},${g},${b},${a})`; }
+
+/* ---------- math ---------- */
+const cl = (x,a=0,b=1) => Math.max(a, Math.min(b, x));
+const ease = x => x<=0 ? 0 : x>=1 ? 1 : x*x*(3-2*x);
+const sg = (t,a,b) => cl((t-a)/(b-a));
+const E = (t,a,b) => ease(sg(t,a,b));
+const lerp = (a,b,k) => a + (b-a)*k;
+const bump = (t,a,b,c,d) => E(t,a,b) * (1 - E(t,c,d));
+
+/* ---------- 2D drawing ---------- */
+const FB = getComputedStyle(document.documentElement).getPropertyValue("--f-body");
+const FD = getComputedStyle(document.documentElement).getPropertyValue("--f-display");
+const FM = getComputedStyle(document.documentElement).getPropertyValue("--f-mono");
+function fnt(s, w=500, f=FB){ return `${w} ${s}px ${f}`; }
+function txt(s, x, y, o={}){
+  ctx.save();
+  ctx.font = fnt(o.s||28, o.w||500, o.f||FB);
+  ctx.fillStyle = o.c || C.fg; ctx.textAlign = o.a || "left"; ctx.textBaseline = o.b || "alphabetic";
+  if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+function tw(s, size, w=500, f=FB){ ctx.save(); ctx.font = fnt(size,w,f); const m = ctx.measureText(s).width; ctx.restore(); return m; }
+function wrap(s, maxW, size, w=500, f=FB){
+  ctx.save(); ctx.font = fnt(size,w,f);
+  const toks = s.match(/[⺀-鿿豈-﫿＀-￯　-〿]|[^\s⺀-鿿豈-﫿＀-￯　-〿]+|\s+/g) || [];
+  const lines = []; let cur = "";
+  for (const tk of toks){
+    const test = cur + tk;
+    if (ctx.measureText(test).width > maxW && cur.trim()){
+      lines.push(cur.trimEnd()); cur = tk.trimStart();
+    } else cur = test;
+  }
+  if (cur.trim()) lines.push(cur.trim());
+  ctx.restore(); return lines;
+}
+function para(s, x, y, maxW, o={}){
+  const size = o.s||26, lh = o.lh || size*1.45;
+  const lines = wrap(s, maxW, size, o.w||500, o.f||FB);
+  lines.forEach((ln,i) => txt(ln, x, y + i*lh, o));
+  return lines.length * lh;
+}
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function card(x,y,w,h,o={}){
+  rr(x,y,w,h,o.r??18); ctx.fillStyle = o.fill || C.panel; ctx.fill();
+  ctx.lineWidth = o.lw||2; ctx.strokeStyle = o.stroke || C.line; ctx.stroke();
+}
+function withA(a, fn){ if (a <= 0.001) return; ctx.save(); ctx.globalAlpha *= cl(a); fn(); ctx.restore(); }
+function arrow(x1,y1,x2,y2,col,w=3,head=12){
+  const a = Math.atan2(y2-y1, x2-x1);
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2 - Math.cos(a)*head*.6, y2 - Math.sin(a)*head*.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2 - head*Math.cos(a-0.45), y2 - head*Math.sin(a-0.45));
+  ctx.lineTo(x2 - head*Math.cos(a+0.45), y2 - head*Math.sin(a+0.45));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dim(x1,y1,x2,y2,label,col,o={}){
+  arrow((x1+x2)/2,(y1+y2)/2,x1,y1,col,2.5,11); arrow((x1+x2)/2,(y1+y2)/2,x2,y2,col,2.5,11);
+  const mx=(x1+x2)/2+(o.dx||0), my=(y1+y2)/2+(o.dy||0);
+  txt(label, mx, my, {s:o.s||24, w:600, f:FM, c:col, a:o.a||"center", b:"middle"});
+}
+function callout(ax, ay, bx, by, label, o={}){
+  const col = o.c || C.fg;
+  ctx.save(); ctx.strokeStyle = rgba(C.muted.startsWith("#")?C.muted:"#8693a6", .9); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ax,ay,5,0,7); ctx.fill(); ctx.restore();
+  const right = bx >= ax;
+  txt(label, bx + (right?10:-10), by, {s:o.s||26, w:600, c:col, a:right?"left":"right", b:"middle"});
+}
+function pill(x, y, label, o={}){
+  const s = o.s||22, w = tw(label, s, 700, FM) + 28;
+  rr(x, y, w, s+16, 10); ctx.fillStyle = o.bg || C.accent; ctx.fill();
+  txt(label, x+14, y+(s+16)/2+1, {s, w:700, f:FM, c:o.c||C.accent_ink, b:"middle"});
+  return w;
+}
+function dots(pts, col, r=6, glow=true){
+  ctx.save(); ctx.fillStyle = col;
+  if (glow){ ctx.shadowColor = col; ctx.shadowBlur = 14; }
+  for (const [x,y] of pts){ ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+  ctx.restore();
+}
+
+/* ---------- isometric 3D ---------- */
+function Iso(ox, oy, s){ const f = (x,y,z) => [ox + (x-y)*0.866*s, oy + (x+y)*0.5*s - z*s]; f.s = s; return f; }
+function isoFit(cx, cy, s, mx=50, my=30, mz=25){ return Iso(cx - (mx-my)*0.866*s, cy - ((mx+my)*0.5 - mz)*s, s); }
+const SH = {t:"rgba(255,255,255,.16)", r:"rgba(0,0,0,.24)"};
+function face(P, pts, fill, shade){
+  ctx.beginPath();
+  pts.forEach((p,i) => { const q = P(p[0],p[1],p[2]); i ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]); });
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+  if (shade){ ctx.fillStyle = shade; ctx.fill(); }
+  ctx.strokeStyle = C.edge; ctx.lineWidth = 1.3; ctx.stroke();
+}
+function box(P, x0,y0,z0,x1,y1,z1, col, o={}){
+  if (x1<=x0 || y1<=y0 || z1<=z0) return;
+  const f = o.faces || "tfr";
+  withA(o.a ?? 1, () => {
+    if (f.includes("f")) face(P, [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], col);
+    if (f.includes("r")) face(P, [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], col, SH.r);
+    if (f.includes("t")) face(P, [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], col, SH.t);
+  });
+}
+/* prism along x with a convex cross-section in (y,z) */
+function prismX(P, x0, x1, poly, col, o={}){
+  let cy=0, cz=0; poly.forEach(p=>{cy+=p[0]; cz+=p[1];}); cy/=poly.length; cz/=poly.length;
+  withA(o.a ?? 1, () => {
+    for (let i=0;i<poly.length;i++){
+      const a = poly[i], b = poly[(i+1)%poly.length];
+      let ny = (b[1]-a[1]), nz = -(b[0]-a[0]);
+      const mxy = (a[0]+b[0])/2 - cy, mz = (a[1]+b[1])/2 - cz;
+      if (ny*mxy + nz*mz < 0){ ny=-ny; nz=-nz; }
+      if (ny + nz > 0){
+        const shade = nz > Math.abs(ny) ? SH.t : null;
+        face(P, [[x0,a[0],a[1]],[x1,a[0],a[1]],[x1,b[0],b[1]],[x0,b[0],b[1]]], col, shade);
+      }
+    }
+    face(P, poly.map(p=>[x1,p[0],p[1]]), col, SH.r);
+  });
+}
+function diamond(yc, z0, ztop, w, k){
+  const zm = z0 + (ztop-z0)*0.55;
+  const ww = w*k, top = z0 + (ztop-z0)*k, mid = z0 + (zm-z0)*k;
+  return [[yc-4*k, z0],[yc+4*k, z0],[yc+ww, mid],[yc, top],[yc-ww, mid]];
+}
+
+/* FinFET: x = along channel (S→D), y = across, z = up */
+function finfet(P, o={}){
+  const nf = o.nf || 2, pitch = o.pitch || 24, fw = o.fw || 6, zt = o.zt || 60;
+  const fy = [...Array(nf)].map((_,i) => 30 + (i-(nf-1)/2)*pitch);
+  const sti = o.sti ?? 10, slab = o.slab ?? 0, mask = o.mask ?? 0;
+  const gate = o.gate ?? 1, lift = o.lift ?? 0, gA = o.gateA ?? 0.62, metal = o.metal ?? 1;
+  const epi = o.epi ?? 1, cont = o.contacts ?? 0, epiCol = o.epiCol || C.epin;
+  const gz0 = Math.max(sti, 0), gz1 = zt + 22, drop = (1-ease(gate))*110 + lift;
+  box(P, -6,-4,-30, 106,64,0, C.sub);
+  const stiOver = sti > 10.5;
+  if (!stiOver && sti > 0) box(P, -6,-4,0, 106,64,sti, C.sti);
+  const fz0 = stiOver ? 0 : sti;
+  const finSeg = (xa, xb, y) => {
+    box(P, xa, y-fw/2, fz0, xb, y+fw/2, zt, C.fin);
+    if (mask > 0) box(P, xa, y-fw/2-1, zt, xb, y+fw/2+1, zt+4, C.metal, {a:mask});
+  };
+  const epiD = (xa, xb, y) => { if (epi > 0.01) prismX(P, xa, xb, diamond(y, sti, zt+2, 8, ease(epi)), epiCol); };
+  const contact = (xa, xb) => { if (cont > 0.01){ const z0 = zt+6, z1 = z0 + 26*ease(cont); box(P, xa, fy[0]-10, z0, xb, fy[nf-1]+10, z1, C.metal, {a:Math.min(1,cont*2)}); } };
+  const gcol = mix(C.poly, C.metal, metal);
+  for (const y of fy){ finSeg(2, 40, y); epiD(8, 34, y); }
+  contact(12, 28);
+  for (const y of fy) finSeg(40, 60, y);
+  if (gate > 0){
+    box(P, 37,-4,gz0+drop, 40,64,gz1+drop, C.spacer, {a:ease(gate)*0.9});
+    box(P, 40,-4,gz0+drop, 60,64,gz1+drop, gcol, {a:ease(gate)*gA});
+    box(P, 60,-4,gz0+drop, 63,64,gz1+drop, C.spacer, {a:ease(gate)*0.9});
+  }
+  for (const y of fy){ finSeg(60, 98, y); epiD(66, 92, y); }
+  contact(72, 88);
+  if (stiOver) box(P, -6,-4,0, 106,64,sti, C.sti, {a:.88});
+  if (slab > 0.01){
+    box(P, 2,-4,0, 98,64,zt, C.fin, {a:slab});
+    if (mask > 0) for (const y of fy) box(P, 2, y-fw/2-1, zt, 98, y+fw/2+1, zt+4, C.metal, {a:mask});
+  }
+  return {fy, zt, sti, fw, gz1, drop};
+}
+
+/* GAA nanosheet */
+function gaa(P, o={}){
+  const lift = o.lift || 0, gA = o.gateA ?? 0.6, n = o.n || 3, T = 5, gap = 8, z0 = 18;
+  const sh = [...Array(n)].map((_,i) => [z0 + i*(T+gap), z0 + i*(T+gap) + T]);
+  const top = sh[n-1][1], y0 = 15, y1 = 45;
+  box(P, -6,-4,-30, 106,64,0, C.sub);
+  box(P, -6,-4,0, 106,64,10, C.sti);
+  box(P, 2,y0,10, 98,y1,12, C.fin);
+  const src = () => box(P, 6, y0-2, 10, 33, y1+2, top+5, C.epin);
+  src();
+  for (const [a,b] of sh) box(P, 30, y0, a, 40, y1, b, C.fin);
+  for (const [a,b] of sh) box(P, 40, y0, a, 60, y1, b, C.fin, {faces: lift>1 ? "tfr" : "tfr"});
+  const gz0 = 12 + lift, gz1 = top + 12 + lift;
+  box(P, 37,4,gz0, 40,56,gz1, C.spacer, {a:.9});
+  box(P, 40,4,gz0, 60,56,gz1, C.metal, {a:gA});
+  box(P, 60,4,gz0, 63,56,gz1, C.spacer, {a:.9*(o.epiA ?? 1)});
+  for (const [a,b] of sh) box(P, 60, y0, a, 70, y1, b, C.fin);
+  box(P, 67, y0-2, 10, 94, y1+2, top+5, C.epin, {a:o.epiA ?? 1});
+  return {sh, y0, y1, top};
+}
+
+/* planar MOSFET */
+function planar(P, o={}){
+  const lift = o.lift || 0, chan = o.chan ?? 0;
+  box(P, -6,-4,-36, 106,64,0, C.sub);
+  box(P, -6,-4,-12, 34,64,0, C.epin, {faces:"tf"});
+  box(P, 66,-4,-12, 106,64,0, C.epin, {faces:"tfr"});
+  if (chan > 0) box(P, 34,-4,-2, 66,64,0.01, C.channel, {faces:"tf", a:chan});
+  box(P, 34,-4,0, 38,64,24+lift, C.spacer);
+  box(P, 38,-4,0, 62,64,3, C.oxide);
+  box(P, 38,-4,3+lift, 62,64,28+lift, C.metal);
+  box(P, 62,-4,0, 66,64,24+lift, C.spacer);
+}
+
+/* cross-sections across the channel (y–z), centred on (cx, cy) */
+function xsPlanar(cx, cy, t, ar){
+  rr(cx-200, cy+10, 400, 190, 6); ctx.fillStyle = C.sub; ctx.fill();
+  ctx.fillStyle = C.channel; ctx.fillRect(cx-200, cy+10, 400, 14);
+  ctx.fillStyle = C.oxide; ctx.fillRect(cx-160, cy, 320, 10);
+  rr(cx-160, cy-90, 320, 90, 6); ctx.fillStyle = C.metal; ctx.fill();
+  txt(L("閘極","Gate"), cx, cy-45, {s:24, w:700, c:C.bg, a:"center", b:"middle"});
+  if (ar > 0) withA(ar, () => { for (let i=-2;i<=2;i++) arrow(cx+i*60, cy-4, cx+i*60, cy+30 + 6*Math.sin(t*5+i), C.accent, 4, 14); });
+  withA(ar, () => {
+    ctx.save(); ctx.setLineDash([8,8]); ctx.strokeStyle = C.hole; ctx.lineWidth = 3;
+    rr(cx-150, cy+70, 300, 100, 30); ctx.stroke(); ctx.restore();
+    txt(L("閘極管不到的深處","deep region the gate can't reach"), cx, cy+122, {s:21, w:600, c:C.hole, a:"center", b:"middle"});
+  });
+}
+function xsFin(cx, cy, t, ar, o={}){
+  const fw = o.fw || 44, fh = o.fh || 200, nf = o.nf || 1, pitch = o.pitch || 0, gate = o.gate ?? 1;
+  const base = cy + 110;
+  rr(cx-200, base+40, 400, 60, 6); ctx.fillStyle = C.sub; ctx.fill();
+  ctx.fillStyle = C.sti; ctx.fillRect(cx-200, base, 400, 40);
+  const xs = [...Array(nf)].map((_,i) => cx + (i-(nf-1)/2)*pitch);
+  if (gate){
+    const gl = xs[0]-fw/2-60, gr = xs[nf-1]+fw/2+60;
+    rr(gl, base-fh-50, gr-gl, fh+50, 8); ctx.fillStyle = C.metal; ctx.fill();
+    txt(L("閘極","Gate"), gl+14, base-fh-26, {s:22, w:700, c:C.bg, a:"left", b:"middle"});
+  }
+  for (const x of xs){
+    ctx.fillStyle = C.oxide; ctx.fillRect(x-fw/2-7, base-fh-7, fw+14, fh+7);
+    ctx.fillStyle = C.fin; ctx.fillRect(x-fw/2, base-fh, fw, fh+40);
+    ctx.fillStyle = rgba(C.channel, .9);
+    ctx.fillRect(x-fw/2, base-fh, fw, 6); ctx.fillRect(x-fw/2, base-fh, 6, fh); ctx.fillRect(x+fw/2-6, base-fh, 6, fh);
+  }
+  if (ar > 0 && gate) withA(ar, () => {
+    for (const x of xs){
+      const w = 5*Math.sin(t*5);
+      for (let k=0;k<3;k++){ const y = base-fh+40+k*55; arrow(x-fw/2-50-w, y, x-fw/2-10, y, C.accent, 4, 13); arrow(x+fw/2+50+w, y, x+fw/2+10, y, C.accent, 4, 13); }
+      arrow(x, base-fh-46-w, x, base-fh-10, C.accent, 4, 13);
+    }
+  });
+}
+function xsGAA(cx, cy, t, ar, o={}){
+  const n = 3, sw = o.sw || 150, st = o.st || 24, gap = o.gap || 40;
+  const base = cy + 110, h = n*st + (n-1)*gap;
+  rr(cx-200, base+40, 400, 60, 6); ctx.fillStyle = C.sub; ctx.fill();
+  ctx.fillStyle = C.sti; ctx.fillRect(cx-200, base, 400, 40);
+  ctx.fillStyle = C.fin; ctx.fillRect(cx-sw/2, base-6, sw, 46);
+  const gtop = base - 36 - h - 44;
+  rr(cx-sw/2-46, gtop, sw+92, base - gtop - 6, 8); ctx.fillStyle = C.metal; ctx.fill();
+  txt(L("閘極","Gate"), cx-sw/2-34, gtop+20, {s:20, w:700, c:C.bg, a:"left", b:"middle"});
+  const ys = [...Array(n)].map((_,i) => base - 36 - st - i*(st+gap));
+  for (const y of ys){
+    rr(cx-sw/2-7, y-7, sw+14, st+14, 8); ctx.fillStyle = C.oxide; ctx.fill();
+    ctx.fillStyle = C.fin; ctx.fillRect(cx-sw/2, y, sw, st);
+    ctx.strokeStyle = rgba(C.channel,.95); ctx.lineWidth = 5; ctx.strokeRect(cx-sw/2+2.5, y+2.5, sw-5, st-5);
+  }
+  if (ar > 0) withA(ar, () => {
+    const w = 4*Math.sin(t*5);
+    for (const y of ys){
+      arrow(cx-sw/2-40-w, y+st/2, cx-sw/2-9, y+st/2, C.accent, 3.5, 12);
+      arrow(cx+sw/2+40+w, y+st/2, cx+sw/2+9, y+st/2, C.accent, 3.5, 12);
+      for (const dx of [-40, 40]){ arrow(cx+dx, y-18-w*.5, cx+dx, y-8, C.accent, 3, 10); arrow(cx+dx, y+st+18+w*.5, cx+dx, y+st+8, C.accent, 3, 10); }
+    }
+  });
+  return {ys, st, sw};
+}
+
+/* step list for process scenes */
+function steps(list, times, t, x, y, w){
+  let cur = 0; times.forEach((s,i) => { if (t >= s) cur = i; });
+  const rowH = Math.min(84, 720 / list.length);
+  list.forEach((st, i) => {
+    const yy = y + i*rowH, on = i === cur, done = i < cur;
+    withA(E(t, times[i]-0.6, times[i]) * 0.65 + 0.35, () => {
+      if (on){ rr(x-12, yy-8, w+24, rowH-8, 12); ctx.fillStyle = C.panel2; ctx.fill(); ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(x+20, yy+22, 19, 0, 7); ctx.fillStyle = on ? C.accent : done ? C.channel : C.panel2; ctx.fill();
+      txt(done ? "✓" : String(i+1), x+20, yy+23, {s:20, w:700, f:FM, c:on||done ? C.bg : C.muted, a:"center", b:"middle"});
+      const lines = wrap(L(st[0], st[1]), w-60, 23, on?600:500);
+      lines.slice(0,2).forEach((ln,k) => txt(ln, x+52, yy+22 + k*28, {s:23, w:on?600:500, c:on?C.fg:C.muted, b:"middle"}));
+    });
+  });
+  return cur;
+}
+
+/* ================= scenes ================= */
+const SC = [];
+
+/* 1. title */
+SC.push({ zh:"片頭", en:"Intro", dur:11,
+  cues:[[0,"從平面電晶體到環繞閘極：5nm、3nm、2nm 的結構演進","From planar transistors to gate-all-around: how 5 nm, 3 nm and 2 nm are built"],
+        [5.5,"我們會看結構、重要參數、怎麼製作，以及它們和傳統平面 MOSFET 的差別","We look at the structure, key numbers, how each is made, and how it differs from the planar MOSFET"]],
+  draw(t){
+    withA(E(t,0.2,1.2), () => {
+      txt(L("5nm · 3nm · 2nm 電晶體","5 nm · 3 nm · 2 nm transistors"), W/2, 230, {s:96, w:700, f:FD, c:C.accent, a:"center"});
+      txt(L("平面 → FinFET → GAA 奈米片：結構 · 參數 · 製程","Planar → FinFET → GAA nanosheet: structure · numbers · process"), W/2, 300, {s:36, w:500, c:C.muted, a:"center"});
+    });
+    const items = [
+      [L("平面 MOSFET","Planar MOSFET"), L("≥ 20nm 世代","20 nm and older"), P => planar(P,{chan:.8})],
+      [L("FinFET 鰭式","FinFET"), L("16nm → 5nm → 3nm","16 nm → 5 nm → 3 nm"), P => finfet(P,{nf:2})],
+      [L("GAA 奈米片","GAA nanosheet"), L("三星 3nm、台積電 2nm","Samsung 3 nm, TSMC 2 nm"), P => gaa(P,{})]];
+    items.forEach((it, i) => {
+      const a = E(t, 1.5+i*1.1, 2.6+i*1.1), cx = 400 + i*560;
+      withA(a, () => {
+        it[2](isoFit(cx, 560 + (1-a)*40, 2.6));
+        txt(it[0], cx, 868, {s:36, w:700, f:FD, a:"center"});
+        txt(it[1], cx, 908, {s:24, w:500, f:FM, c:C.muted, a:"center"});
+      });
+      if (i < 2) withA(E(t, 2.6+i*1.1, 3.2+i*1.1), () => arrow(cx+200, 560, cx+340, 560, C.accent, 5, 20));
+    });
+  }});
+
+/* 2. node names */
+SC.push({ zh:"節點名稱", en:"Node names", dur:19,
+  cues:[[0,"先說清楚：「5nm」是製程世代的名稱，不是電晶體上的某個實際尺寸","First: “5 nm” is the name of a process generation, not a real dimension on the transistor"],
+        [6,"台積電 N5 的閘極間距約 51 nm、最小金屬間距約 28 nm，都遠大於 5 nm","On TSMC N5 the gate pitch is about 51 nm and the tightest metal pitch about 28 nm, far larger than 5 nm"],
+        [12.5,"真正接近個位數 nm 的，是鰭寬或奈米片厚度：約 5–7 nm，只有十來個矽晶格","What is really single-digit nm is the fin width or sheet thickness: about 5–7 nm, only about ten silicon lattice cells"]],
+  draw(t){
+    const k = 13, x0 = 470, rows = [
+      [L("節點名稱「5nm」","Node name “5 nm”"), 5, L("只是名稱","just a label"), 0.5, C.muted, true],
+      [L("閘極間距 CPP（N5）","Gate pitch CPP (N5)"), 51, "≈ 51 nm", 6, C.accent],
+      [L("最小金屬間距（N5）","Min. metal pitch (N5)"), 28, "≈ 28 nm", 7.5, C.electron],
+      [L("鰭寬（N5）","Fin width (N5)"), 6, "≈ 5–7 nm", 12.5, C.channel]];
+    rows.forEach((r, i) => {
+      const y = 260 + i*150, a = E(t, r[3], r[3]+0.8), g = E(t, r[3]+0.2, r[3]+1.6);
+      withA(a, () => {
+        txt(r[0], x0-30, y+30, {s:30, w:600, a:"right", b:"middle"});
+        const w = r[1]*k*g;
+        if (r[5]){ ctx.save(); ctx.setLineDash([10,8]); ctx.strokeStyle = r[4]; ctx.lineWidth = 3; ctx.strokeRect(x0, y, Math.max(2,w), 60); ctx.restore(); }
+        else { rr(x0, y, Math.max(2,w), 60, 8); ctx.fillStyle = r[4]; ctx.fill(); }
+        txt(r[2], x0 + w + 20, y+30, {s:30, w:600, f:FM, c:r[4], b:"middle"});
+      });
+    });
+    withA(E(t,1,2), () => txt(L("同一比例尺：1 nm = 13 px","Same scale: 1 nm = 13 px"), x0, 210, {s:22, f:FM, c:C.muted}));
+    /* lattice zoom */
+    withA(E(t,13.5,14.8), () => {
+      const zx = 1330, zy = 560, zw = 500, zh = 330;
+      card(zx, zy, zw, zh);
+      txt(L("放大：鰭寬 ≈ 6 nm","Zoom: fin width ≈ 6 nm"), zx+24, zy+44, {s:26, w:700, c:C.channel});
+      const n = 11, sp = 38, sx = zx + (zw - (n-1)*sp)/2;
+      for (let j=0;j<4;j++) for (let i=0;i<n;i++){
+        const on = E(t, 14+i*0.12, 14.3+i*0.12);
+        ctx.beginPath(); ctx.arc(sx+i*sp, zy+105+j*42, 9*on+1, 0, 7); ctx.fillStyle = C.fin; ctx.fill();
+      }
+      txt(L("≈ 11 個矽晶格常數（a = 0.543 nm）","≈ 11 silicon lattice constants (a = 0.543 nm)"), zx+zw/2, zy+zh-30, {s:22, w:600, c:C.muted, a:"center"});
+      ctx.save(); ctx.strokeStyle = C.channel; ctx.lineWidth = 2; ctx.setLineDash([6,6]);
+      ctx.beginPath(); ctx.moveTo(x0 + 6*k, 740); ctx.lineTo(zx, zy+zh/2); ctx.stroke(); ctx.restore();
+    });
+  }});
+
+/* 3. planar */
+function planarXS(t, x0, y0, w, h){
+  card(x0, y0, w, h);
+  const ys = y0 + 250, cx = x0 + w/2, k = E(t,6,13.5), Lg = lerp(380, 120, k);
+  txt(L("沿通道的截面：V_G = 0（關閉），V_D = V_DD","Cross-section along the channel: V_G = 0 (off), V_D = V_DD"), x0+28, y0+48, {s:24, w:600, c:C.muted});
+  ctx.fillStyle = C.sub; ctx.fillRect(x0+20, ys, w-40, y0+h-20-ys);
+  txt(L("p 型基板","p-type substrate"), x0+40, y0+h-44, {s:22, w:600, c:C.muted});
+  const sdD = 110, r = 46, sL = x0+20, sR = cx-Lg/2, dL = cx+Lg/2, dR = x0+w-20;
+  const region = (l, rgt, depth, rad, leftSide, fill, dashed) => {
+    ctx.beginPath();
+    if (leftSide){ ctx.moveTo(l, ys); ctx.lineTo(rgt, ys); ctx.lineTo(rgt, ys+depth-rad); ctx.quadraticCurveTo(rgt, ys+depth, rgt-rad, ys+depth); ctx.lineTo(l, ys+depth); }
+    else { ctx.moveTo(rgt, ys); ctx.lineTo(l, ys); ctx.lineTo(l, ys+depth-rad); ctx.quadraticCurveTo(l, ys+depth, l+rad, ys+depth); ctx.lineTo(rgt, ys+depth); }
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+    if (dashed){ ctx.save(); ctx.setLineDash([8,6]); ctx.strokeStyle = C.deplete; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore(); }
+  };
+  const dd = 78, ds = 30;
+  region(sL, sR+ds, sdD+ds, r+ds, true, rgba(C.deplete,.28), true);
+  region(dL-dd, dR, sdD+dd, r+dd, false, rgba(C.deplete,.28), true);
+  region(sL, sR, sdD, r, true, C.epin);
+  region(dL, dR, sdD, r, false, C.epin);
+  txt(L("n+ 源極 S","n+ source S"), (sL+sR)/2, ys+50, {s:24, w:700, c:"#fff", a:"center", b:"middle"});
+  txt(L("n+ 汲極 D","n+ drain D"), (dL+dR)/2, ys+50, {s:24, w:700, c:"#fff", a:"center", b:"middle"});
+  ctx.fillStyle = C.oxide; ctx.fillRect(cx-Lg/2, ys-10, Lg, 10);
+  rr(cx-Lg/2, ys-90, Lg, 80, 6); ctx.fillStyle = C.metal; ctx.fill();
+  txt(L("閘極","Gate"), cx, ys-50, {s:24, w:700, c:C.bg, a:"center", b:"middle"});
+  dim(cx-Lg/2, ys-112, cx+Lg/2, ys-112, "", C.accent);
+  txt("L_g", cx, ys-130, {s:24, w:700, f:FM, c:C.accent, a:"center"});
+  const gap = (dL-dd) - (sR+ds), leak = cl(1 - gap/150);
+  withA(E(t,7,8.5), () => {
+    for (let i=0;i<3;i++){ const yy = ys + 40 + i*38; arrow(dL-dd+6, yy, Math.max(sR+ds-10, dL-dd-90), yy, C.accent, 3.5, 13); }
+    txt(L("汲極電場伸向源極","drain field reaches toward the source"), (dL+dR)/2, ys+sdD+dd+44, {s:22, w:600, c:C.accent, a:"center"});
+  });
+  if (t > 9){
+    const p0 = [sR-20, ys+sdD-24], p1 = [dL+20, ys+sdD-24], c1 = [cx, ys+sdD+70];
+    withA(E(t,9,10.5)*cl(leak*1.6), () => {
+      ctx.save(); ctx.setLineDash([10,8]); ctx.strokeStyle = C.hole; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(...p0); ctx.quadraticCurveTo(...c1, ...p1); ctx.stroke(); ctx.restore();
+      const n = Math.round(2 + 9*leak), pts = [];
+      for (let i=0;i<n;i++){ const u = ((t*0.45 + i/n) % 1); const x = (1-u)*(1-u)*p0[0] + 2*u*(1-u)*c1[0] + u*u*p1[0]; const y = (1-u)*(1-u)*p0[1] + 2*u*(1-u)*c1[1] + u*u*p1[1]; pts.push([x,y]); }
+      dots(pts, C.electron, 7);
+      txt(L("次表面漏電（擊穿）","sub-surface leakage (punch-through)"), cx, ys+sdD+86, {s:22, w:700, c:C.hole, a:"center"});
+    });
+  }
+  /* I_off meter */
+  const mx = x0 + w - 330, my = y0 + 80;
+  txt(L("關閉漏電 I_off","Off-state leakage I_off"), mx, my+14, {s:22, w:600, c:C.muted});
+  rr(mx, my+30, 290, 22, 11); ctx.fillStyle = C.panel2; ctx.fill();
+  const lv = (Math.exp(3.2*leak)-1)/(Math.exp(3.2)-1);
+  rr(mx, my+30, Math.max(22, 290*lv), 22, 11); ctx.fillStyle = mix(C.channel, C.hole, lv); ctx.fill();
+  withA(E(t,12,13), () => txt(L("V_th ↓（DIBL）","V_th ↓ (DIBL)"), mx, my+90, {s:24, w:700, f:FM, c:C.hole}));
+}
+SC.push({ zh:"傳統平面 MOSFET", en:"Planar MOSFET", dur:23,
+  cues:[[0,"傳統平面 MOSFET：通道是晶圓表面的一層，閘極只蓋在它的上方","Planar MOSFET: the channel is a layer at the wafer surface, and the gate sits only on top of it"],
+        [6,"通道越短，汲極的電場越容易繞過閘極、直接影響源極","As the channel gets shorter, the drain's field reaches past the gate to the source"],
+        [12,"結果是漏電上升、Vth 隨汲極電壓下降（DIBL）：開關關不緊","Leakage rises and Vth drops with drain voltage (DIBL): the switch no longer turns fully off"],
+        [17.5,"大約到 22/20 nm 世代，平面結構就很難再縮下去了","By around the 22/20 nm generation, the planar structure had run out of room to shrink"]],
+  draw(t){
+    withA(E(t,0,1), () => {
+      const P = isoFit(470, 540, 3.7);
+      planar(P, {chan: 0.4 + 0.4*Math.sin(t*2)**2});
+      const q = (x,y,z) => P(x,y,z);
+      withA(E(t,1.5,2.5), () => {
+        let a = q(50,0,28); callout(a[0], a[1], a[0]-40, a[1]-120, L("閘極（金屬）","Gate (metal)"));
+        a = q(50,64,-1); callout(a[0], a[1], a[0]+30, a[1]+150, L("通道：只在表面","Channel: surface only"), {c:C.channel});
+        a = q(10,64,-6); callout(a[0], a[1], a[0]-60, a[1]+90, L("n+ 源極","n+ source"));
+        a = q(106,30,-6); callout(a[0], a[1], a[0]+60, a[1]-30, L("n+ 汲極","n+ drain"));
+        a = q(50,0,1.5); callout(a[0], a[1], a[0]+170, a[1]-170, L("閘極氧化層","Gate oxide"), {c:C.oxide});
+      });
+      const pts = []; for (let i=0;i<7;i++){ const u = (t*0.35 + i/7) % 1; pts.push(P(34 + 32*u, 8 + i*8, 0.5)); }
+      dots(pts, C.electron, 5);
+    });
+    withA(E(t,3,4.2), () => planarXS(t, 960, 150, 880, 780));
+  }});
+
+/* 4. gate control */
+SC.push({ zh:"閘極包覆", en:"Gate coverage", dur:23,
+  cues:[[0,"三種結構的關鍵差別：閘極從幾個面包住通道","The key difference between the three: how many sides of the channel the gate wraps"],
+        [5.5,"平面：1 面。FinFET：3 面。GAA 奈米片：4 面全包","Planar: one side. FinFET: three. Gate-all-around nanosheet: all four"],
+        [11,"包得越多，閘極越能控制通道電位，次臨界擺幅 SS 越接近室溫極限 60 mV/dec","More coverage gives the gate firmer control, so the subthreshold swing nears the 60 mV/dec room-temperature limit"],
+        [17,"通道本身也必須很薄（約 5–7 nm），閘極電場才能貫穿整個通道","The channel itself must also be thin, about 5–7 nm, so the gate's field reaches all of it"]],
+  draw(t){
+    const panels = [
+      [L("平面 Planar","Planar"), L("1 面","1 side"), (cx,cy,ar)=>xsPlanar(cx,cy,t,ar), 0.3, "~90+", 0.95],
+      [L("FinFET 鰭式","FinFET"), L("3 面","3 sides"), (cx,cy,ar)=>xsFin(cx,cy,t,ar), 2.2, "~65–70", 0.45],
+      [L("GAA 奈米片","GAA nanosheet"), L("4 面","4 sides"), (cx,cy,ar)=>xsGAA(cx,cy,t,ar), 4.1, "~62–65", 0.25]];
+    panels.forEach((p, i) => {
+      const cx = 360 + i*600, a = E(t, p[3], p[3]+1);
+      withA(a, () => {
+        card(cx-260, 150, 520, 560);
+        txt(p[0], cx, 200, {s:32, w:700, f:FD, a:"center"});
+        p[2](cx, 420, E(t, 5.5+i*1.2, 6.5+i*1.2));
+        withA(E(t, 5.5+i*1.2, 6.5+i*1.2), () => txt(L("閘極包覆 ","Gate on ") + p[1], cx, 680, {s:30, w:700, c:C.accent, a:"center"}));
+        withA(E(t, 11.5+i*0.6, 12.5+i*0.6), () => {
+          const bx = cx-240, by = 760, bw = 480, v = p[5];
+          txt(L("次臨界擺幅 SS（示意）","Subthreshold swing SS (illustrative)"), bx, by, {s:20, w:600, c:C.muted});
+          rr(bx, by+14, bw, 24, 12); ctx.fillStyle = C.panel2; ctx.fill();
+          const ww = bw*(0.25 + 0.75*v); rr(bx, by+14, ww, 24, 12); ctx.fillStyle = mix(C.channel, C.hole, v); ctx.fill();
+          txt(p[4] + " mV/dec", bx + bw, by+82, {s:24, w:700, f:FM, a:"right", c:C.fg});
+          ctx.fillStyle = C.fg; ctx.fillRect(bx + bw*0.25 - 1, by+8, 3, 36);
+          txt("60", bx + bw*0.25, by+70, {s:18, f:FM, c:C.muted, a:"center"});
+        });
+      });
+    });
+    withA(E(t,17,18), () => {
+      dim(960-22, 520, 960+22, 520, "", C.channel); txt("~6 nm", 960, 500, {s:22, w:700, f:FM, c:C.channel, a:"center"});
+      txt(L("片厚 ~5 nm","sheet ~5 nm"), 1560+120, 470, {s:20, w:700, f:FM, c:C.channel, a:"left"});
+    });
+  }});
+
+/* 5. 5 nm FinFET */
+SC.push({ zh:"5nm FinFET", en:"5 nm FinFET", dur:27,
+  cues:[[0,"5nm（台積電 N5，2020 年量產）仍是 FinFET：通道是一片立起來的矽「鰭」","5 nm (TSMC N5, volume 2020) is still a FinFET: the channel is a standing silicon “fin”"],
+        [6,"閘極像馬鞍一樣跨過鰭，包住左右兩側與頂面；電流沿著鰭從源極流到汲極","The gate straddles the fin like a saddle, covering both sides and the top; current runs along the fin from source to drain"],
+        [12.5,"鰭寬約 5–7 nm、露出 STI 的鰭高約 50 nm；每片鰭的有效寬度 W = 2H + W_fin ≈ 106 nm","Fin width ~5–7 nm, height above the STI ~50 nm; effective width per fin W = 2H + W_fin ≈ 106 nm"],
+        [19.5,"N5 大量採用 EUV 曝光；相對 N7，邏輯密度約 1.8 倍，速度 +15% 或功耗 −30%","N5 uses EUV on many layers; versus N7 it gives about 1.8× logic density, and +15% speed or −30% power"]],
+  draw(t){
+    const reveal = bump(t, 6.5, 8.2, 10.8, 12.3), lift = 0;
+    const P = isoFit(700, 490, 4.3);
+    let g;
+    withA(E(t,0,1), () => {
+      g = finfet(P, {nf:2, gate:E(t,1,2.5), epi:0, lift, gateA:0.62 - 0.5*reveal});
+      if (t > 6.2){
+        const pts = [];
+        for (const y of g.fy) for (let i=0;i<5;i++){ const u = (t*0.3 + i/5) % 1; pts.push(P(4 + 92*u, y+3, 18 + 36*((i*0.37)%1))); }
+        withA(E(t,6.2,7), () => dots(pts, C.electron, 5));
+      }
+    });
+    withA(E(t,3.5,4.5)*(1-E(t,12,12.6)), () => {
+      let a = P(50, 30, g.gz1+g.drop); callout(a[0], a[1], a[0]+120, a[1]-90, L("金屬閘極","Metal gate"));
+      a = P(98, g.fy[1], 45); callout(a[0], a[1], a[0]+170, a[1]-10, L("矽鰭（通道）","Silicon fin (channel)"), {c:C.channel});
+      a = P(0, 64, 6); callout(a[0], a[1], a[0]-80, a[1]+40, L("STI 隔離氧化物","STI isolation oxide"), {c:C.muted});
+      a = P(4, g.fy[0]+3, 40); callout(a[0], a[1], a[0]-120, a[1]-30, L("源極端 S","Source end S"), {c:C.electron});
+      a = P(80, g.fy[1]+3, 30); callout(a[0], a[1], a[0]-80, a[1]+130, L("汲極端 D（磊晶見製程章節）","Drain end D (epi shown in the process chapter)"), {c:C.electron});
+    });
+    withA(E(t,12.5,13.5), () => {
+      const y = g.fy[1], a = P(98, y+3+5, g.sti), b = P(98, y+3+5, g.zt);
+      dim(a[0]+8, a[1], b[0]+8, b[1], "", C.accent); txt("H ≈ 50 nm", b[0]+28, (a[1]+b[1])/2, {s:24, w:700, f:FM, c:C.accent, b:"middle"});
+      const c = P(98, y-3, g.zt+3), d = P(98, y+3, g.zt+3);
+      dim(c[0], c[1]-14, d[0], d[1]-14, "", C.channel); txt("W ≈ 6 nm", d[0]+44, d[1]-24, {s:24, w:700, f:FM, c:C.channel});
+      const e = P(98, g.fy[0], g.zt+12), f = P(98, g.fy[1], g.zt+12);
+      dim(e[0], e[1]-40, f[0], f[1]-40, "", C.muted); txt(L("鰭間距 ~25–28 nm","fin pitch ~25–28 nm"), e[0]+30, e[1]-60, {s:22, w:600, f:FM, c:C.muted});
+    });
+    withA(E(t,13,14), () => {
+      const x = 1320, y = 170, w = 540;
+      card(x, y, w, 700);
+      txt(L("台積電 N5 · FinFET","TSMC N5 · FinFET"), x+28, y+56, {s:34, w:700, f:FD, c:C.accent});
+      const rows = [
+        [L("量產","Volume"), "2020"],
+        [L("閘極間距 CPP","Gate pitch CPP"), "≈ 51 nm"],
+        [L("最小金屬間距","Min. metal pitch"), "≈ 28 nm"],
+        [L("鰭寬 / 鰭高","Fin width / height"), "≈ 6 / 50 nm"],
+        [L("每鰭有效寬度","Weff per fin"), "2H+W ≈ 106 nm"],
+        [L("電晶體密度","Density"), L("~171 MTr/mm²（估）","~171 MTr/mm² (est.)")]];
+      rows.forEach((r,i) => {
+        const yy = y + 120 + i*62;
+        txt(r[0], x+28, yy, {s:24, c:C.muted}); txt(r[1], x+w-28, yy, {s:24, w:600, f:FM, a:"right"});
+        ctx.fillStyle = C.line; ctx.fillRect(x+28, yy+22, w-56, 1.5);
+      });
+      withA(E(t,19.5,20.5), () => {
+        const yy = y + 510;
+        txt(L("相對 N7","vs N7"), x+28, yy, {s:24, w:700, c:C.accent});
+        txt(L("速度 +15% 或 功耗 −30%","+15% speed or −30% power"), x+28, yy+46, {s:26, w:600});
+        txt(L("邏輯密度 ≈ 1.8×","logic density ≈ 1.8×"), x+28, yy+88, {s:26, w:600});
+        txt(L("EUV：多達十餘層","EUV on up to ~14 layers"), x+28, yy+130, {s:22, c:C.muted});
+      });
+    });
+  }});
+
+/* 6. 3 nm */
+SC.push({ zh:"3nm FinFET · FinFlex", en:"3 nm FinFET · FinFlex", dur:24,
+  cues:[[0,"3nm（台積電 N3，2022 年底量產）延續 FinFET，但間距更小、鰭的輪廓再優化","3 nm (TSMC N3, volume late 2022) keeps the FinFET, with tighter pitches and refined fin profiles"],
+        [6.5,"FinFET 的寬度只能一片鰭一片鰭地加：鰭數是整數，這叫「寬度量子化」","A FinFET's width grows only one whole fin at a time: the fin count is an integer, so width is “quantized”"],
+        [13,"N3 的 FinFlex 讓同一顆晶片混用 3-2、2-2、2-1 鰭的標準單元，分別偏重效能、平衡、省電與密度","N3's FinFlex mixes 3-2, 2-2 and 2-1 fin cells on one chip, for performance, balance, or power and density"],
+        [19,"三星則在 3nm（SF3E，2022）率先量產 GAA 電晶體，稱為 MBCFET","Samsung moved to gate-all-around first, at 3 nm (SF3E, 2022), calling it MBCFET"]],
+  draw(t){
+    const aIso = E(t,0,1)*(1-E(t,6,7));
+    withA(aIso, () => {
+      finfet(isoFit(620, 500, 4.2), {nf:3, pitch:19, gate:1, epi:1, gateA:.6});
+      txt(L("N3 · 3 片鰭的 FinFET","N3 · three-fin FinFET"), 620, 190, {s:30, w:700, f:FD, a:"center"});
+    });
+    withA(E(t,1.5,2.5)*(1-E(t,12.5,13.2)), () => {
+      const x = 1240, y = 200, w = 600;
+      card(x, y, w, 540);
+      txt(L("台積電 N3 / N3E","TSMC N3 / N3E"), x+28, y+56, {s:34, w:700, f:FD, c:C.accent});
+      const rows = [[L("量產","Volume"), L("2022 年底","late 2022")],[L("結構","Structure"), "FinFET + FinFlex"],[L("閘極間距 CPP","Gate pitch CPP"), L("≈ 45–48 nm（依版本）","≈ 45–48 nm (by variant)")],[L("最小金屬間距","Min. metal pitch"), "≈ 23 nm"],[L("相對 N5","vs N5"), L("速度 +10–15% 或 功耗 −25–30%","+10–15% speed or −25–30% power")],[L("邏輯密度","Logic density"), L("≈ 1.6–1.7× N5","≈ 1.6–1.7× N5")]];
+      rows.forEach((r,i) => { const yy = y+125+i*66; txt(r[0], x+28, yy, {s:23, c:C.muted}); txt(r[1], x+w-28, yy, {s:23, w:600, f:FM, a:"right"}); ctx.fillStyle = C.line; ctx.fillRect(x+28, yy+24, w-56, 1.5); });
+    });
+    /* width quantization chart */
+    withA(E(t,6.5,7.5), () => {
+      const x = 120, y = 190, w = 960, h = 640;
+      card(x, y, w, h);
+      txt(L("能做出的通道有效寬度 Weff","Effective channel widths you can draw"), x+30, y+56, {s:30, w:700, f:FD});
+      const ax0 = x+250, ax1 = x+w-50, wmax = 450, X = v => ax0 + (ax1-ax0)*v/wmax;
+      const rowsY = [y+170, y+320, y+470];
+      ctx.fillStyle = C.line; ctx.fillRect(ax0, y+h-80, ax1-ax0, 2);
+      for (let v=0; v<=wmax; v+=100){ ctx.fillRect(X(v)-1, y+h-86, 2, 12); txt(String(v), X(v), y+h-44, {s:20, f:FM, c:C.muted, a:"center"}); }
+      txt("Weff (nm)", ax1, y+h-14, {s:20, f:FM, c:C.muted, a:"right"});
+      txt(L("平面","Planar"), x+30, rowsY[0]+8, {s:26, w:600, b:"middle"});
+      rr(X(40), rowsY[0]-4, (X(wmax)-X(40))*E(t,7,8.5), 24, 12); ctx.fillStyle = C.muted; ctx.fill();
+      txt(L("任意寬度（連續）","any width (continuous)"), X(40), rowsY[0]-28, {s:20, c:C.muted});
+      txt("FinFET", x+30, rowsY[1]+8, {s:26, w:600, b:"middle"});
+      for (let n=1;n<=4;n++) withA(E(t, 8+n*0.5, 8.5+n*0.5), () => {
+        ctx.beginPath(); ctx.arc(X(106*n), rowsY[1]+8, 16, 0, 7); ctx.fillStyle = C.accent; ctx.fill();
+        txt(L(n+" 鰭", n+" fin"+(n>1?"s":"")), X(106*n), rowsY[1]-26, {s:20, w:600, f:FM, c:C.accent, a:"center"});
+      });
+      txt(L("只能是 106 nm 的整數倍","only multiples of ~106 nm"), X(30), rowsY[1]+56, {s:20, c:C.muted});
+      txt(L("GAA 3 片","GAA, 3 sheets"), x+30, rowsY[2]+8, {s:26, w:600, b:"middle"});
+      withA(E(t,10.5,11.5), () => {
+        rr(X(120), rowsY[2]-4, X(330)-X(120), 24, 12); ctx.fillStyle = C.channel; ctx.fill();
+        txt(L("片寬 15–50 nm → 120–330 nm 連續可調","sheet width 15–50 nm → 120–330 nm, continuous"), X(120), rowsY[2]+56, {s:20, c:C.channel});
+      });
+    });
+    /* FinFlex */
+    withA(E(t,13,14), () => {
+      const cells = [["3-2", L("高效能","performance"), 3, 2], ["2-2", L("平衡","balanced"), 2, 2], ["2-1", L("省電 / 高密度","power / density"), 2, 1]];
+      txt("FinFlex", 1460, 210, {s:34, w:700, f:FD, c:C.accent, a:"center"});
+      cells.forEach((c, i) => {
+        const x = 1180 + i*190, y = 250, w = 170, h = 360;
+        withA(E(t, 13.5+i*0.5, 14.3+i*0.5), () => {
+          card(x, y, w, h, {fill:C.panel2});
+          const fins = (n, top) => { for (let k=0;k<n;k++){ const yy = top + k*22; ctx.fillStyle = C.fin; ctx.fillRect(x+14, yy, w-28, 10); } };
+          fins(c[2], y+40); fins(c[3], y+220);
+          ctx.fillStyle = rgba(C.metal, .75); for (let g=0; g<3; g++) ctx.fillRect(x+30+g*50, y+20, 12, h-40);
+          ctx.strokeStyle = C.line; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.moveTo(x+8, y+h/2); ctx.lineTo(x+w-8, y+h/2); ctx.stroke(); ctx.setLineDash([]);
+          txt(c[0], x+w/2, y+h+50, {s:34, w:700, f:FM, a:"center"});
+          txt(c[1], x+w/2, y+h+88, {s:22, w:600, c:C.muted, a:"center"});
+        });
+      });
+      txt(L("標準單元俯視示意：橫線 = 鰭、直條 = 閘極","Standard-cell top view: rows = fins, bars = gates"), 1460, 770, {s:20, c:C.muted, a:"center"});
+    });
+    withA(E(t,19,20), () => {
+      card(1180, 800, 560, 100, {fill:C.panel2, stroke:C.accent});
+      txt(L("三星 SF3E（2022）：首個量產 GAA（MBCFET）","Samsung SF3E (2022): first GAA in volume (MBCFET)"), 1460, 858, {s:22, w:600, a:"center", b:"middle"});
+    });
+  }});
+
+/* 7. 2 nm GAA */
+SC.push({ zh:"2nm GAA 奈米片", en:"2 nm GAA nanosheet", dur:29,
+  cues:[[0,"2nm（台積電 N2，2025 年下半年量產）改用 GAA 環繞閘極奈米片電晶體","2 nm (TSMC N2, volume 2H 2025) switches to gate-all-around nanosheet transistors"],
+        [6,"想像把鰭「橫躺」並切成多片：通常 3 片矽奈米片上下堆疊，每片厚約 5 nm","Picture the fin laid flat and sliced: usually three silicon sheets stacked up, each about 5 nm thick"],
+        [12.5,"閘極金屬填進片與片之間的縫隙，從上下左右四面包住每一片通道","Gate metal fills the gaps between sheets and wraps every sheet on all four sides"],
+        [18.5,"片寬可以連續調整，不再受整數鰭數限制：Weff = N × 2(W + T)","Sheet width can be set continuously, not in whole fins: Weff = N × 2(W + T)"],
+        [23.5,"N2 相對 N3E：同功耗速度 +10–15%，或同速度功耗 −25–30%，晶片密度 >1.15 倍","N2 vs N3E: +10–15% speed at equal power, or −25–30% power at equal speed, and >1.15× chip density"]],
+  draw(t){
+    const reveal = bump(t, 6.3, 8, 12.3, 14.2), lift = 0;
+    const P = isoFit(660, 430, 4.7);
+    let g;
+    withA(E(t,0,1), () => {
+      g = gaa(P, {lift, gateA:.58 - .48*reveal, epiA:1 - .7*reveal});
+      if (t > 14){
+        const pts = [];
+        for (const [a,b] of g.sh) for (let i=0;i<4;i++){ const u = (t*0.3 + i/4 + a*0.01) % 1; pts.push(P(10 + 80*u, 45, (a+b)/2)); }
+        withA(E(t,14,15), () => dots(pts, C.electron, 5));
+      }
+    });
+    withA(E(t,2,3)*(1-E(t,6,6.5)), () => {
+      let a = P(50,30,g.top+12); callout(a[0], a[1], a[0]+140, a[1]-100, L("環繞式金屬閘極","Wrap-around metal gate"));
+      a = P(20, 47, 30); callout(a[0], a[1], a[0]-110, a[1]+150, L("源極磊晶","Source epi"), {c:C.electron});
+      a = P(80, 47, 30); callout(a[0], a[1], a[0]-20, a[1]+170, L("汲極磊晶","Drain epi"), {c:C.electron});
+    });
+    withA(E(t,8,9)*(1-E(t,12.3,12.8)), () => {
+      g.sh.forEach(([a0,b0],i) => { const a = P(64, 45, (a0+b0)/2); callout(a[0], a[1], a[0]+200, a[1]+10-i*14, L("矽奈米片 ","Si sheet ") + (i+1) + (i===0? L("，厚 ~5 nm",", ~5 nm thick"):""), {c:C.channel, s:24}); });
+      const a = P(65, 45, 27); callout(a[0], a[1], a[0]-260, a[1]+150, L("片間距 ~10 nm","sheet gap ~10 nm"), {c:C.muted, s:24});
+    });
+    withA(E(t,12.5,13.5), () => {
+      const x = 1280, y = 160, w = 580;
+      card(x, y, w, 360);
+      txt(L("垂直通道方向的截面","Cross-section across the channel"), x+24, y+44, {s:22, w:600, c:C.muted});
+      ctx.save(); ctx.translate(x+w/2, y+40); ctx.scale(0.72, 0.72); xsGAA(0, 160, t, E(t,13,14)); ctx.restore();
+    });
+    withA(E(t,18.5,19.5), () => {
+      const x = 1280, y = 545, w = 580;
+      card(x, y, w, 170);
+      txt("Weff = N × 2(W + T)", x+24, y+50, {s:30, w:700, f:FM, c:C.channel});
+      txt("= 3 × 2(30 + 5) = 210 nm", x+24, y+96, {s:26, w:600, f:FM});
+      txt(L("N = 片數、W = 片寬、T = 片厚（示例）","N = sheets, W = width, T = thickness (example)"), x+24, y+140, {s:20, c:C.muted});
+    });
+    withA(E(t,23.5,24.5), () => {
+      const x = 1280, y = 740, w = 580;
+      card(x, y, w, 170, {stroke:C.accent});
+      txt(L("台積電 N2 vs N3E","TSMC N2 vs N3E"), x+24, y+46, {s:26, w:700, c:C.accent});
+      txt(L("速度 +10–15% 或 功耗 −25–30%","+10–15% speed or −25–30% power"), x+24, y+92, {s:26, w:600});
+      txt(L("晶片密度 >1.15× · 3 片奈米片","chip density >1.15× · 3 nanosheets"), x+24, y+136, {s:22, c:C.muted});
+    });
+  }});
+
+/* 8. FinFET process */
+const FIN_STEPS = [
+  ["圖形化：以 EUV 或 SAQP（自對準四重圖形）定義鰭線與硬遮罩","Patterning: EUV or SAQP (self-aligned quadruple patterning) defines fin lines and a hard mask"],
+  ["鰭蝕刻：把矽往下蝕刻，留下一排細長的矽鰭","Fin etch: etch the silicon down, leaving a row of thin fins"],
+  ["STI：沉積氧化物填滿溝槽 → CMP 磨平 → 回蝕露出鰭高","STI: fill trenches with oxide → CMP → recess to set fin height"],
+  ["假閘極（多晶矽）跨過鰭，兩側做間隔層","Dummy poly gate across the fins, with spacers on both sides"],
+  ["源/汲極凹蝕與磊晶：N 型 Si:P、P 型 SiGe:B（施加應變）","S/D recess and epitaxy: Si:P for N, SiGe:B for P (adds strain)"],
+  ["取代金屬閘極 RMG：移除多晶矽，沉積 high-k + 功函數金屬","Replacement metal gate: remove the poly, deposit high-k + work-function metal"],
+  ["接觸與金屬連線（MOL / BEOL）","Contacts and interconnect (MOL / BEOL)"]];
+const FIN_T = [0, 4, 8, 13.2, 17.4, 21.4, 26];
+SC.push({ zh:"FinFET 製程", en:"FinFET process", dur:31,
+  cues:[[0,"FinFET 怎麼做：先在矽晶圓上「刻」出鰭；5nm 的鰭線需要 EUV 或多重圖形化","Making a FinFET: first carve fins into the silicon; at 5 nm the fin lines need EUV or multiple patterning"],
+        [8,"以氧化物填滿鰭之間的溝槽、磨平，再回蝕到設計的鰭高","Fill the trenches between fins with oxide, polish flat, then recess it to the target fin height"],
+        [13.2,"先放一條多晶矽「假閘極」佔位，再在兩端長出源/汲極磊晶，同時給通道應變","Place a polysilicon “dummy gate” as a placeholder, then grow S/D epitaxy at both ends, which also strains the channel"],
+        [21.4,"最後把假閘極換成 high-k 介電層與金屬閘極：閘極後製（gate-last）","Finally swap the dummy for a high-k dielectric and metal gate: the gate-last flow"],
+        [26,"和平面製程相比，多了鰭圖形化、STI 回蝕、源汲極磊晶與 3D 閘極沉積","Compared with planar, it adds fin patterning, STI recess, S/D epitaxy and 3D gate deposition"]],
+  draw(t){
+    steps(FIN_STEPS, FIN_T, t, 90, 175, 560);
+    const mask = E(t,0.3,2) * (1 - E(t,10,11));
+    const slab = 1 - E(t,4.5,7.5);
+    let sti = 0;
+    if (t >= 8) sti = lerp(0, 66, E(t,8,9.5));
+    if (t >= 11) sti = lerp(66, 10, E(t,11,12.6));
+    const gate = E(t,13.4,15.2);
+    const gAlpha = t < 21.4 ? 0.88 : lerp(0.88, 0.18, E(t,21.6,22.6)) + lerp(0, 0.5, E(t,23,24.6));
+    const metal = E(t,22.6,23.2);
+    const g = finfet(isoFit(1250, 500, 4.3), {nf:3, pitch:19, sti, slab, mask, gate, gateA:gAlpha, metal, epi:E(t,17.8,20.5), contacts:E(t,26.3,28.5), epiCol: C.epip});
+    const P = isoFit(1250, 500, 4.3);
+    withA(bump(t,8.5,9.3,10.2,10.8), () => { const a = P(100,64,40); callout(a[0], a[1], a[0]+60, a[1]+60, L("氧化物填充 + CMP","oxide fill + CMP"), {c:C.muted}); });
+    withA(bump(t,14.5,15.3,20.8,21.4), () => { const a = P(50,30,g.gz1); callout(a[0], a[1], a[0]+120, a[1]-80, L("多晶矽假閘極","dummy poly gate"), {c:C.poly}); });
+    withA(bump(t,19,20,25,25.8), () => { const a = P(80,g.fy[2]+11,35); callout(a[0], a[1], a[0]+60, a[1]+130, L("SiGe:B 磊晶（PMOS 例）","SiGe:B epi (PMOS example)"), {c:C.epip}); });
+    withA(bump(t,23,24,28,29), () => { const a = P(50,30,g.gz1); callout(a[0], a[1], a[0]+120, a[1]-80, L("high-k + 金屬閘極","high-k + metal gate"), {c:C.accent}); });
+  }});
+
+/* 9. GAA process */
+const GAA_STEPS = [
+  ["磊晶 Si / SiGe 交替疊層（超晶格）","Epitaxial Si / SiGe stack (superlattice)"],
+  ["把疊層圖形化成鰭狀，做 STI","Pattern the stack into fins, form STI"],
+  ["假閘極 + 外側間隔層","Dummy gate + outer spacers"],
+  ["源/汲極凹蝕：蝕穿整個疊層","S/D recess: etch through the whole stack"],
+  ["SiGe 側向凹蝕 → 填入內側間隔層","Lateral SiGe recess → inner spacers"],
+  ["源/汲極磊晶，從每片矽的側面長出","S/D epitaxy, grown from the side of every sheet"],
+  ["層間介電 ILD，移除假閘極","ILD fill, remove the dummy gate"],
+  ["通道釋放：選擇性蝕刻掉 SiGe","Channel release: selectively etch away the SiGe"],
+  ["ALD 沉積 high-k + 金屬閘極，填滿片間","ALD high-k + metal gate, filling the gaps"]];
+const GAA_T = [0, 5, 9, 13, 17, 22, 25, 28, 32];
+function gaaFlow(t){
+  const X0 = 760, k = 10.2, Z0 = 800, kz = 7.2;
+  const px = x => X0 + x*k, pz = z => Z0 - z*kz;
+  const R = (x0,x1,z0,z1,col,a=1) => { if (x1<=x0||z1<=z0) return; withA(a, () => { ctx.fillStyle = col; ctx.fillRect(px(x0), pz(z1), (x1-x0)*k, (z1-z0)*kz); ctx.strokeStyle = C.edge; ctx.lineWidth = 1.2; ctx.strokeRect(px(x0), pz(z1), (x1-x0)*k, (z1-z0)*kz); }); };
+  card(700, 150, 1160, 790);
+  txt(L("沿通道方向的截面（源極 → 汲極）","Cross-section along the channel (source → drain)"), 730, 196, {s:22, w:600, c:C.muted});
+  R(0,100,-12,0, C.sub);
+  const layers = [[0,7,"g"],[7,12,"s"],[12,19,"g"],[19,24,"s"],[24,31,"g"],[31,36,"s"]];
+  const rec = E(t,13,15.5), lat = E(t,17,18.8), inner = E(t,19,21), epi = E(t,22,24.5), ild = E(t,25,26.2), rm = E(t,26.5,27.8), rel = E(t,28,31), hk = E(t,32,33), mt = E(t,32.6,35);
+  layers.forEach((Ly, i) => {
+    const a = E(t, 0.3+i*0.65, 0.9+i*0.65); if (a <= 0) return;
+    const col = Ly[2] === "g" ? C.sige : C.fin;
+    const z1 = Ly[0] + (Ly[1]-Ly[0])*a;
+    if (Ly[2] === "s"){
+      R(36, 64, Ly[0], z1, col);
+      R(0, 36, Ly[0], z1, col, 1-rec); R(64, 100, Ly[0], z1, col, 1-rec);
+    } else {
+      const ins = 3*lat;
+      R(36+ins, 64-ins, Ly[0], z1, col, 1-rel);
+      R(0, 36, Ly[0], z1, col, 1-rec); R(64, 100, Ly[0], z1, col, 1-rec);
+      if (inner > 0){ R(36, 39, Ly[0], Ly[1], C.spacer, inner); R(61, 64, Ly[0], Ly[1], C.spacer, inner); }
+    }
+  });
+  if (epi > 0){ R(2, 36, 0, 42*epi, C.epin); R(64, 98, 0, 42*epi, C.epin); }
+  if (ild > 0){ R(2, 36, 42, 80, C.ild, ild*.85); R(64, 98, 42, 80, C.ild, ild*.85); }
+  const gd = E(t,9,10.6), sp = E(t,10.6,12);
+  if (gd > 0){
+    const off = (1-gd)*40;
+    R(36, 40, 36+off, 80+off, C.spacer, sp); R(60, 64, 36+off, 80+off, C.spacer, sp);
+    R(40, 60, 36+off, 80+off, C.poly, gd*(1-rm));
+  }
+  if (hk > 0){
+    ctx.save(); ctx.strokeStyle = C.oxide; ctx.lineWidth = 4; ctx.globalAlpha *= hk;
+    for (const Ly of layers) if (Ly[2]==="s") ctx.strokeRect(px(39)-2, pz(Ly[1])-2, 22*k+4, (Ly[1]-Ly[0])*kz+4);
+    ctx.restore();
+  }
+  if (mt > 0){
+    withA(mt, () => {
+      ctx.fillStyle = C.metal;
+      ctx.fillRect(px(40), pz(80), 20*k, (80-36)*kz);
+      for (const Ly of layers) if (Ly[2]==="g") ctx.fillRect(px(39), pz(Ly[1]), 22*k, (Ly[1]-Ly[0])*kz);
+    });
+    for (const Ly of layers) if (Ly[2]==="s"){ ctx.save(); ctx.strokeStyle = C.oxide; ctx.lineWidth = 4; ctx.strokeRect(px(39)-2, pz(Ly[1])-2, 22*k+4, (Ly[1]-Ly[0])*kz+4); ctx.restore(); }
+  }
+  /* labels */
+  withA(bump(t,3,4,8.5,9), () => {
+    txt(L("SiGe（犧牲層）","SiGe (sacrificial)"), px(100)+0, pz(27.5), {s:22, w:700, c:C.sige, a:"right", b:"middle"});
+    txt(L("Si（未來的通道）","Si (future channel)"), px(100), pz(33.5), {s:22, w:700, c:C.fg, a:"right", b:"middle"});
+  });
+  withA(bump(t,5,6,8.5,9), () => {
+    const ix = 1500, iy = 250; card(ix-150, iy-30, 320, 210, {fill:C.panel2});
+    txt(L("俯視/橫截面：疊層變成鰭","Across: stack becomes a fin"), ix+10, iy, {s:18, w:600, c:C.muted, a:"center"});
+    const fwid = lerp(260, 90, E(t,5.5,7.5));
+    for (let i=0;i<6;i++){ ctx.fillStyle = i%2 ? C.fin : C.sige; ctx.fillRect(ix+10-fwid/2, iy+130-(i+1)*14, fwid, 14); }
+    ctx.fillStyle = C.sub; ctx.fillRect(ix-130, iy+130, 280, 30);
+    withA(E(t,7.5,8.3), () => { ctx.fillStyle = C.sti; ctx.fillRect(ix-130, iy+118, 140-fwid/2, 12); ctx.fillRect(ix+10+fwid/2, iy+118, 140-fwid/2, 12); });
+  });
+  withA(bump(t,19.5,20.5,24.5,25.5), () => {
+    const a = [px(37.5), pz(15.5)]; callout(a[0], a[1], a[0]-10, pz(60), L("內側間隔層","inner spacer"), {c:C.spacer, s:24});
+  });
+  withA(bump(t,22.5,23.5,27,28), () => { txt(L("源極磊晶","Source epi"), px(19), pz(20), {s:24, w:700, c:"#fff", a:"center", b:"middle"}); txt(L("汲極磊晶","Drain epi"), px(81), pz(20), {s:24, w:700, c:"#fff", a:"center", b:"middle"}); });
+  withA(bump(t,29,30,32,32.5), () => txt(L("片與片之間懸空","sheets now suspended"), px(50), pz(58), {s:26, w:700, c:C.channel, a:"center"}));
+  withA(E(t,34,35), () => {
+    txt(L("金屬閘極","Metal gate"), px(50), pz(62), {s:26, w:700, c:C.bg, a:"center", b:"middle"});
+    const pts = []; for (const z of [9.5, 21.5, 33.5]) for (let i=0;i<4;i++){ const u = (t*0.35 + i/4 + z*0.013) % 1; pts.push([px(6 + 88*u), pz(z)]); }
+    dots(pts, C.electron, 5);
+  });
+}
+SC.push({ zh:"GAA 製程", en:"GAA process", dur:37,
+  cues:[[0,"GAA 的起點不同：先在晶圓上交替磊晶 SiGe 與 Si，做出多層「超晶格」","GAA starts differently: alternating SiGe and Si layers are grown epitaxially into a “superlattice”"],
+        [9,"同樣先做假閘極，再把兩側的疊層蝕穿，準備長源極/汲極","As before, a dummy gate goes on first, then the stack is etched through on both sides for the S/D"],
+        [17,"GAA 新增的關鍵：把 SiGe 側向凹蝕，填入「內側間隔層」，隔開閘極和源/汲極以降低寄生電容","A key new step: recess the SiGe sideways and fill “inner spacers”, separating gate from S/D to cut parasitic capacitance"],
+        [25,"移除假閘極後，用高選擇比蝕刻把 SiGe 全部挖掉，矽奈米片就懸空了：這叫「通道釋放」","With the dummy gate gone, a highly selective etch removes all SiGe, leaving the Si sheets suspended: “channel release”"],
+        [32,"最後用原子層沉積（ALD），把 high-k 與金屬閘極填進只有約 10 nm 的片間縫隙","Finally atomic layer deposition fills high-k and metal gate into gaps only about 10 nm tall"]],
+  draw(t){ steps(GAA_STEPS, GAA_T, t, 80, 170, 560); gaaFlow(t); }});
+
+/* 10. table */
+function tableRows(){ return [
+  [L("電晶體結構","Transistor"), L("平面 HKMG","Planar HKMG"), "FinFET", "FinFET + FinFlex", L("GAA 奈米片","GAA nanosheet")],
+  [L("量產（台積電）","Volume (TSMC)"), "2011", "2020", "2022", "2025"],
+  [L("閘極包覆","Gate coverage"), L("1 面","1 side"), L("3 面","3 sides"), L("3 面","3 sides"), L("4 面","4 sides")],
+  [L("閘極間距 CPP","Gate pitch CPP"), "~117 nm", "~51 nm", "~45–48 nm", L("~45–48 nm（估）","~45–48 nm (est.)")],
+  [L("最小金屬間距","Min. metal pitch"), "~90 nm", "~28 nm", "~23 nm", L("~20–23 nm（估）","~20–23 nm (est.)")],
+  [L("通道尺寸","Channel"), "L_g ~30 nm", L("鰭寬 ~6、高 ~50 nm","fin ~6 wide, ~50 tall"), L("鰭寬 ~5–6 nm","fin ~5–6 nm"), L("3 片 × 厚 ~5 nm","3 sheets × ~5 nm")],
+  [L("寬度調整","Width tuning"), L("連續","continuous"), L("整數鰭","whole fins"), L("FinFlex 混搭","FinFlex mix"), L("片寬連續可調","sheet width tunable")],
+  [L("關鍵新製程","Key new steps"), L("HKMG、應變矽","HKMG, strained Si"), L("EUV、S/D 磊晶","EUV, S/D epi"), L("更多 EUV 層","more EUV layers"), L("超晶格、內側間隔層、通道釋放","superlattice, inner spacer, release")],
+  [L("相對前代 PPA","PPA vs previous"), "—", L("vs N7：+15% / −30% / 1.8×","vs N7: +15% / −30% / 1.8×"), L("vs N5：+10–15% / −25–30% / ~1.6×","vs N5: +10–15% / −25–30% / ~1.6×"), L("vs N3E：+10–15% / −25–30% / >1.15×","vs N3E: +10–15% / −25–30% / >1.15×")]];
+}
+SC.push({ zh:"參數總表", en:"Key numbers", dur:25,
+  cues:[[0,"把四個世代的重要參數放在一起比較","Here are the key numbers of four generations side by side"],
+        [6,"從平面到 2nm，閘極間距從約 117 nm 縮到 45–48 nm，金屬間距縮到 20 多 nm","From planar to 2 nm, gate pitch shrinks from about 117 nm to 45–48 nm, and metal pitch to the low 20s"],
+        [13,"但每一代的提升越來越小，所以結構創新（FinFET → GAA）變得比單純縮小更重要","But each step gains less, so structural change (FinFET → GAA) matters more than plain shrinking"],
+        [19,"PPA 欄位格式為「速度 / 功耗 / 密度」，數值來自台積電公開說明；尺寸為公開分析的估計值","PPA reads speed / power / density, from TSMC's public claims; dimensions are estimates from public analyses"]],
+  draw(t){
+    const rows = tableRows(), x0 = 70, colW = [300, 330, 390, 390, 400], y0 = 160, rh = 72;
+    const cx = []; let acc = x0; colW.forEach(w => { cx.push(acc); acc += w; });
+    const hl = t < 6 ? -1 : t < 13 ? 4 : t < 19 ? 4 : -1;
+    withA(E(t,0,0.8), () => {
+      rr(x0-10, y0-10, acc-x0+20, rh*(rows.length+1)+20, 16); ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
+      const heads = [L("項目","Item"), L("28nm 平面","28 nm planar"), "5nm · N5", "3nm · N3", "2nm · N2"];
+      heads.forEach((h,i) => { txt(h, cx[i]+18, y0+rh/2, {s:28, w:700, f:FD, c: i===4 ? C.accent : C.fg, b:"middle"}); });
+      ctx.fillStyle = C.accent; ctx.fillRect(x0, y0+rh-3, acc-x0, 3);
+    });
+    if (t >= 6 && t < 13) withA(E(t,6,7)*(1-E(t,12.4,13)), () => { rr(x0, y0+rh*4, acc-x0, rh*2, 10); ctx.fillStyle = rgba(C.accent,.12); ctx.fill(); });
+    if (t >= 19) withA(E(t,19,20), () => { rr(x0, y0+rh*9, acc-x0, rh, 10); ctx.fillStyle = rgba(C.accent,.12); ctx.fill(); });
+    if (t >= 13 && t < 19) withA(E(t,13,14)*(1-E(t,18.4,19)), () => { rr(cx[4]-4, y0+rh, colW[4]+4, rh*8, 10); ctx.fillStyle = rgba(C.channel,.12); ctx.fill(); });
+    rows.forEach((r, i) => {
+      const y = y0 + rh*(i+1), a = E(t, 0.8+i*0.45, 1.4+i*0.45);
+      withA(a, () => {
+        if (i>0){ ctx.fillStyle = C.line; ctx.fillRect(x0, y, acc-x0, 1.5); }
+        r.forEach((c, j) => {
+          const f = j > 0 && /^(~|\d|≈|—|L_g)/.test(c) ? FM : FB, s0 = j===0 ? 24 : 23, wt = j===0 ? 600 : 500;
+          let size = s0, ls = wrap(c, colW[j]-30, s0, wt, f);
+          if (ls.length > 1){ size = 20; ls = wrap(c, colW[j]-30, 20, wt, f); }
+          ls.slice(0,2).forEach((ln,k) => txt(ln, cx[j]+18, y + rh/2 + (k - (ls.length-1)/2)*25, {s:size, w:wt, c:j===0?C.muted:C.fg, b:"middle", f}));
+        });
+      });
+    });
+    withA(E(t,19.5,20.5), () => txt(L("＊數值為台積電公開說明與 IEDM、WikiChip、TechInsights 等分析的約略值；N3B/N3E 等版本有差異，僅供教學比較。","* Approximate values from TSMC statements and analyses (IEDM, WikiChip, TechInsights); variants such as N3B/N3E differ. For teaching only."), x0, y0 + rh*10 + 36, {s:19, c:C.muted}));
+  }});
+
+/* 11. vs planar */
+SC.push({ zh:"與平面的差別", en:"Versus planar", dur:24,
+  cues:[[0,"總結：5nm、3nm、2nm 和傳統平面 MOSFET 差在哪裡？","To sum up: how do 5 nm, 3 nm and 2 nm differ from the planar MOSFET?"],
+        [5,"結構從 2D 變 3D；閘極從 1 面到 3 面再到 4 面，漏電和 DIBL 大幅下降，可以用更低電壓","The structure goes from 2D to 3D; the gate goes from one side to three to four, cutting leakage and DIBL so supply voltage can drop"],
+        [12,"通道寬度從任意畫，變成整數鰭，再回到 GAA 的可調片寬，而且向上堆疊省面積","Width goes from freely drawn, to whole fins, back to tunable sheet width in GAA, stacked upward to save area"],
+        [18,"代價是製程更複雜：寄生電容、接觸電阻、自熱與量測都成了新的難題","The price is a harder process: parasitic capacitance, contact resistance, self-heating and metrology become new problems"]],
+  draw(t){
+    const cards = [
+      [L("結構","Structure"), L("平躺的表面通道 → 立起的鰭 → 堆疊的奈米片：從 2D 走向 3D。","Flat surface channel → standing fin → stacked sheets: from 2D to 3D."), C.accent, 0.5],
+      [L("靜電控制","Electrostatics"), L("閘極 1 面 → 3 面 → 4 面。關閉漏電、DIBL、SS 都改善，V_DD 可降到 ~0.7 V 左右。","Gate on 1 → 3 → 4 sides. Off-leakage, DIBL and SS improve; V_DD can drop to about 0.7 V."), C.channel, 5],
+      [L("通道寬度","Channel width"), L("平面可任意畫 W；FinFET 只能整數鰭；GAA 片寬可調，且垂直堆疊節省面積。","Planar W is free; FinFET uses whole fins; GAA sheet width is tunable and stacked vertically."), C.electron, 12],
+      [L("新製程步驟","New process steps"), L("FinFET：鰭圖形化、STI 回蝕、S/D 磊晶、取代金屬閘極。GAA 再加：超晶格磊晶、內側間隔層、通道釋放、片間 ALD。","FinFET: fin patterning, STI recess, S/D epi, replacement metal gate. GAA adds superlattice epi, inner spacers, channel release, ALD between sheets."), C.oxide, 13.5],
+      [L("新的代價","New costs"), L("寄生電容與接觸電阻佔比上升、3D 結構自熱、缺陷與量測更難，成本與光罩層數大增。","Parasitic capacitance and contact resistance dominate; 3D self-heating; defects and metrology get harder; cost and mask counts rise."), C.hole, 18]];
+    cards.forEach((c, i) => {
+      const col = i % 3, row = Math.floor(i/3);
+      const w = 560, h = 330, x = 90 + col*(w+40) + (row ? (w+40)/2 : 0), y = 170 + row*(h+30);
+      withA(E(t, c[3], c[3]+1), () => {
+        card(x, y + (1-E(t,c[3],c[3]+1))*30, w, h);
+        ctx.fillStyle = c[2]; ctx.fillRect(x, y, 8, h);
+        txt(c[0], x+36, y+60, {s:34, w:700, f:FD, c:c[2]});
+        para(c[1], x+36, y+115, w-70, {s:25, lh:38});
+      });
+    });
+  }});
+
+/* 12. outro */
+SC.push({ zh:"下一步", en:"What's next", dur:13,
+  cues:[[0,"下一步：背面供電把電源線移到晶圓背面（Intel 18A PowerVia、台積電 A16），再往後是把 N、P 電晶體上下疊起來的 CFET","Next: backside power moves supply lines under the wafer (Intel 18A PowerVia, TSMC A16); further out, CFET stacks N and P transistors"],
+        [8,"謝謝觀看","Thanks for watching"]],
+  draw(t){
+    const nodes = [
+      [L("平面","Planar"), L("到 20nm 世代（約 2014）","up to 20 nm (~2014)"), C.muted],
+      ["FinFET", L("Intel 22nm 2011 · 台積電 16nm 2015","Intel 22 nm 2011 · TSMC 16 nm 2015"), C.fin],
+      ["GAA", L("三星 3nm 2022 · 台積電 N2 2025","Samsung 3 nm 2022 · TSMC N2 2025"), C.channel],
+      [L("背面供電","Backside power"), L("Intel 18A · 台積電 A16","Intel 18A · TSMC A16"), C.accent],
+      ["CFET", L("N/P 垂直堆疊（研發中）","stacked N/P (in research)"), C.oxide]];
+    const y = 480, x0 = 200, dx = 380;
+    withA(E(t,0,1), () => { ctx.fillStyle = C.line; ctx.fillRect(x0, y-3, dx*4*E(t,0,4), 6); });
+    nodes.forEach((n, i) => {
+      withA(E(t, 0.3+i*0.8, 1+i*0.8), () => {
+        const x = x0 + i*dx;
+        ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fillStyle = n[2]; ctx.fill();
+        txt(n[0], x, y-60, {s:36, w:700, f:FD, a:"center"});
+        const ls = wrap(n[1], 320, 22);
+        ls.forEach((ln,k) => txt(ln, x, y+70+k*30, {s:22, c:C.muted, a:"center"}));
+      });
+    });
+    withA(E(t,8,9), () => {
+      txt(L("謝謝觀看","Thanks for watching"), W/2, 760, {s:72, w:700, f:FD, c:C.accent, a:"center"});
+      txt(L("節點名稱 ≠ 物理尺寸 · 結構創新才是關鍵","Node name ≠ physical size · structure is what changed"), W/2, 830, {s:28, c:C.muted, a:"center"});
+    });
+  }});
+
+/* ================= timeline ================= */
+let starts = [], TOTAL = 0;
+function layout(){ starts = []; TOTAL = 0; SC.forEach(s => { starts.push(TOTAL); TOTAL += s.dur; }); }
+layout();
+let T = 0, playing = false, speed = 1, cc = true;
+function sceneAt(tt){ let i = 0; for (let k=0;k<SC.length;k++) if (tt >= starts[k]) i = k; return i; }
+
+function background(){
+  ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = rgba(C.muted.length===7?C.muted:"#8693a6", C.dark ? .08 : .12);
+  for (let x=40; x<W; x+=48) for (let y=40; y<H; y+=48) ctx.fillRect(x, y, 2, 2);
+}
+function header(i, t){
+  const s = SC[i];
+  const n = String(i+1).padStart(2,"0");
+  pill(60, 46, n + " / " + SC.length, {s:22});
+  txt(L(s.zh, s.en), 60 + tw(n + " / " + SC.length, 22, 700, FM) + 50, 76, {s:44, w:700, f:FD, b:"middle"});
+  txt("5nm · 3nm · 2nm", W-60, 76, {s:24, w:500, f:FM, c:C.muted, a:"right", b:"middle"});
+}
+function subtitle(i, t){
+  if (!cc) return;
+  const cues = SC[i].cues; let c = null;
+  for (const q of cues) if (t >= q[0]) c = q;
+  if (!c) return;
+  const s = L(c[1], c[2]), a = E(t, c[0], c[0]+0.35);
+  const lines = wrap(s, 1560, 34, 500);
+  const lh = 48, h = lines.length*lh + 28;
+  let w = 0; lines.forEach(ln => w = Math.max(w, tw(ln, 34, 500)));
+  withA(a, () => {
+    rr(W/2 - w/2 - 30, H - 40 - h, w + 60, h, 14); ctx.fillStyle = "rgba(8,12,18,.78)"; ctx.fill();
+    lines.forEach((ln, k) => txt(ln, W/2, H - 40 - h + 14 + lh/2 + k*lh + 2, {s:34, w:500, c:"#f4f7fb", a:"center", b:"middle"}));
+  });
+}
+function render(){
+  const i = sceneAt(T), t = T - starts[i], s = SC[i];
+  background();
+  ctx.save(); s.draw(t); ctx.restore();
+  header(i, t);
+  const fin = Math.max(1 - cl(t/0.5), cl((t - (s.dur - 0.4))/0.4));
+  if (fin > 0){ ctx.fillStyle = rgba(C.bg, fin); ctx.fillRect(0, 0, W, H); }
+  subtitle(i, t);
+  ctx.fillStyle = C.accent; ctx.fillRect(0, H-5, W*(T/TOTAL), 5);
+}
+
+/* ================= UI ================= */
+const $ = id => document.getElementById(id);
+const seek = $("seek"), playBtn = $("play"), big = $("bigplay"), timeEl = $("time"), chap = $("chapters");
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+function buildChapters(){
+  chap.innerHTML = "";
+  SC.forEach((s, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.textContent = String(i+1).padStart(2,"0") + " " + L(s.zh, s.en);
+    b.addEventListener("click", () => { T = starts[i] + 0.01; resetNarration(); sync(); narrate(); });
+    chap.appendChild(b);
+  });
+  const m = $("marks"); m.innerHTML = "";
+  starts.slice(1).forEach(st => { const i = document.createElement("i"); i.style.left = (st/TOTAL*100) + "%"; m.appendChild(i); });
+}
+function uiText(){
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.title = L("5nm · 3nm · 2nm 電晶體結構動畫影片", "5 nm · 3 nm · 2 nm transistor structures: animated video");
+  $("h-title").firstChild.nodeValue = L("5nm · 3nm · 2nm 電晶體", "5 nm · 3 nm · 2 nm transistors");
+  $("h-sub").textContent = L("平面 → FinFET → GAA 奈米片 · 結構 · 參數 · 製程", "Planar → FinFET → GAA nanosheet · structure · numbers · process");
+  $("lang-lab").textContent = lang === "zh" ? "EN" : "中文";
+  $("lang").setAttribute("aria-label", L("Switch to English", "切換為中文"));
+  $("theme").setAttribute("aria-label", L("切換色彩主題", "Switch colour theme"));
+  $("rec-lab").textContent = recorder ? L("停止錄製", "Stop recording") : L("錄製 WebM", "Record WebM");
+  $("fs").setAttribute("aria-label", L("全螢幕", "Full screen"));
+  $("cc").setAttribute("aria-label", L("字幕", "Subtitles"));
+  $("narr-lab").textContent = L("旁白", "Voice");
+  $("dl").innerHTML = L('下載有配音的 MP4：<a href="transistor_5nm_3nm_2nm_zh.mp4" download>中文版</a> · <a href="transistor_5nm_3nm_2nm_en.mp4" download>英文版</a> · 互動式 MOSFET 載子動畫：<a href="https://sinliongtoo.github.io/mosfet-carrier-flow/">MOSFET Carrier Flow</a>',
+                        'Download narrated MP4: <a href="transistor_5nm_3nm_2nm_zh.mp4" download>Chinese</a> · <a href="transistor_5nm_3nm_2nm_en.mp4" download>English</a> · Interactive MOSFET animation: <a href="https://sinliongtoo.github.io/mosfet-carrier-flow/">MOSFET Carrier Flow</a>');
+  $("narr").title = L("中文/英文語音旁白（跟隨語言切換）", "Chinese / English voice narration (follows the language button)");
+  $("hint-x").setAttribute("aria-label", L("關閉", "Close"));
+  $("note").textContent = L("🔊 旁白：用瀏覽器內建語音朗讀字幕，語言跟著中文/EN 切換，旁白念完才進下一句 · 空白鍵播放/暫停 · ← → 跳 5 秒 · 點章節跳轉 · 「錄製 WebM」會從頭播一次並下載影片檔（錄製時請保持此分頁在前景；錄出的影片不含語音）",
+                            "Space play/pause · ← → skip 5 s · click a chapter to jump · “Record WebM” plays once from the start and downloads a video file (keep this tab in front while recording; the recording has no voice) · 🔊 Voice reads the captions with the browser's built-in speech, follows the language button, and waits for each line to finish");
+  buildChapters(); sync();
+}
+function sync(){
+  T = cl(T, 0, TOTAL);
+  seek.value = Math.round(T/TOTAL*10000);
+  timeEl.textContent = fmt(T) + " / " + fmt(TOTAL);
+  playBtn.textContent = playing ? "❚❚" : "▶";
+  playBtn.setAttribute("aria-label", playing ? L("暫停","Pause") : L("播放","Play"));
+  big.hidden = playing || recorder != null;
+  const i = sceneAt(T);
+  [...chap.children].forEach((b,k) => b.classList.toggle("on", k === i));
+  render();
+}
+
+/* ================= narration (Web Speech API) ================= */
+const synth = window.speechSynthesis || null;
+const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley)\b/i;
+let voices = [];
+function loadVoices(){ if (synth) voices = synth.getVoices().filter(v => !NOVELTY.test(v.name)); }
+if (synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
+function pickVoice(){
+  const want = lang === "zh" ? [/^zh[-_]TW/i, /^zh[-_]Hant/i, /^cmn[-_]TW/i, /^zh[-_]HK/i, /^zh/i] : [/^en[-_]US/i, /^en[-_]GB/i, /^en/i];
+  for (const re of want){
+    const pool = voices.filter(v => re.test(v.lang));
+    if (!pool.length) continue;
+    const local = pool.filter(v => v.localService !== false), use = local.length ? local : pool;
+    return use.find(v => v.default) || use[0];
+  }
+  return null;
+}
+function speechText(s){
+  if (lang === "zh"){
+    return s.replace(/(\d)-(\d)/g, "$1 $2").replace(/22\/20/g, "22 或 20").replace(/(\d)\s*–\s*(\d)/g, "$1到$2").replace(/−\s*/g, "減").replace(/\+(\d)/g, "加$1")
+      .replace(/[~≈]\s*/g, "約").replace(/×/g, "乘").replace(/>\s*/g, "大於")
+      .replace(/mV\/dec/g, "毫伏每十倍").replace(/(\d)\s*nm/g, "$1奈米").replace(/\bnm\b/g, "奈米")
+      .replace(/Vth/g, "V T H").replace(/W_fin/g, "W fin").replace(/「|」|“|”/g, "");
+  }
+  return s.replace(/(\d)-(\d)/g, "$1 $2").replace(/22\/20/g, "22 or 20").replace(/(\d)\s*–\s*(\d)/g, "$1 to $2").replace(/−\s*/g, "minus ").replace(/\+(\d)/g, "plus $1")
+    .replace(/[~≈]\s*/g, "about ").replace(/(\d)\s*×/g, "$1 times").replace(/×/g, " times ").replace(/>\s*/g, "more than ")
+    .replace(/mV\/dec/g, "millivolts per decade").replace(/(\d)\s*nm\b/g, "$1 nanometers").replace(/\bnm\b/g, "nanometers")
+    .replace(/Vth/g, "V T H").replace(/\b2H (\d{4})/g, "the second half of $1").replace(/W_fin/g, "W fin");
+}
+let narr = false, nSpeaking = false, spokenKey = null, playToken = 0, speechOk = false;
+function stopSpeech(){ playToken++; nSpeaking = false; if (synth && (synth.speaking || synth.pending)) synth.cancel(); }
+function speak(text){
+  if (!synth){ showHint(); return; }
+  const my = ++playToken;
+  const u = new SpeechSynthesisUtterance(speechText(text));
+  u.lang = lang === "zh" ? "zh-TW" : "en-US";
+  const v = pickVoice(); if (v) u.voice = v;
+  u.rate = cl(speed, 0.6, 1.8);
+  let started = false;
+  const done = () => { if (my === playToken) nSpeaking = false; };
+  u.onstart = () => { started = speechOk = true; };
+  u.onend = u.onerror = done;
+  nSpeaking = true;
+  setTimeout(done, 3000 + u.text.length * (lang === "zh" ? 320 : 110) / u.rate);
+  setTimeout(() => { if (!started && !speechOk && my === playToken) showHint(); }, 2500);
+  if (synth.paused) synth.resume();
+  synth.speak(u);
+}
+function cueIndex(i, t){ let ci = -1; SC[i].cues.forEach((q,k) => { if (t >= q[0]) ci = k; }); return ci; }
+function narrActive(){ return narr && !recorder; }
+function narrate(){
+  if (!narrActive() || !playing) return;
+  const i = sceneAt(T), t = T - starts[i], ci = cueIndex(i, t);
+  if (ci < 0) return;
+  const key = i + ":" + ci + ":" + lang;
+  if (key === spokenKey) return;
+  spokenKey = key;
+  const q = SC[i].cues[ci];
+  speak(L(q[1], q[2]));
+}
+/* time the picture may run to while the current line is still being spoken */
+function holdLimit(){
+  const i = sceneAt(T), t = T - starts[i], cues = SC[i].cues;
+  let b = SC[i].dur - 0.45;
+  for (const q of cues) if (q[0] > t + 1e-6){ b = Math.min(b, q[0]); break; }
+  return starts[i] + b - 0.001;
+}
+function resetNarration(){ stopSpeech(); spokenKey = null; }
+let hintShown = false;
+function showHint(){
+  if (hintShown) return; hintShown = true;
+  const ua = navigator.userAgent, items = [];
+  if (/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/.test(ua)) items.push(L("你正在 App 內建瀏覽器中：請按 ⋯ →「用瀏覽器開啟」", "You are in an in-app browser: tap ⋯ → “Open in browser”"));
+  if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) items.push(L("iPhone 請關閉側邊的靜音開關", "iPhone: turn off the silent switch"));
+  items.push(L("把媒體音量調大", "Turn up the media volume"));
+  items.push(L("建議用 Chrome / Edge（電腦、Android）或 Safari（iPhone）；Android 可在 設定 → 文字轉語音 安裝中文或英文語音", "Use Chrome / Edge (desktop, Android) or Safari (iPhone); on Android install a voice in Settings → Text-to-speech"));
+  const h = $("hint");
+  h.querySelector("b").textContent = L("聽不到旁白？", "Can't hear the narration?");
+  const ul = h.querySelector("ul"); ul.innerHTML = "";
+  items.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  h.hidden = false;
+}
+function setPlay(p){
+  if (p && T >= TOTAL - 0.01) T = 0;
+  playing = p; last = performance.now();
+  if (!p) resetNarration();
+  sync();
+  if (p) narrate();   /* first utterance inside the click (iPhone needs a user gesture) */
+}
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.1, (now - last)/1000); last = now;
+  if (playing){
+    let nt = T + dt*speed;
+    if (narrActive() && nSpeaking) nt = Math.min(nt, Math.max(T, holdLimit()));
+    T = nt;
+    if (T >= TOTAL){ T = TOTAL; playing = false; if (recorder) stopRec(); }
+    sync(); narrate();
+  }
+  requestAnimationFrame(loop);
+}
+playBtn.addEventListener("click", () => setPlay(!playing));
+big.addEventListener("click", () => setPlay(true));
+cv.addEventListener("click", () => { if (!recorder) setPlay(!playing); });
+seek.addEventListener("input", () => { T = seek.value/10000*TOTAL; resetNarration(); sync(); });
+$("speed").addEventListener("change", e => { speed = +e.target.value; });
+$("cc").addEventListener("click", e => { cc = !cc; e.currentTarget.setAttribute("aria-pressed", cc); render(); });
+$("fs").addEventListener("click", () => { const p = $("player"); if (document.fullscreenElement) document.exitFullscreen(); else p.requestFullscreen?.(); });
+$("lang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; try { localStorage.setItem("lang", lang); } catch(e){} resetNarration(); uiText(); narrate(); });
+$("narr").addEventListener("click", e => {
+  narr = !narr; e.currentTarget.setAttribute("aria-pressed", narr);
+  try { localStorage.setItem("narr", narr ? "1" : "0"); } catch(err){}
+  resetNarration();
+  if (narr){
+    if (playing) narrate();
+    else if (synth){ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); }  /* unlock speech on iPhone */
+  }
+});
+$("hint-x").addEventListener("click", () => { $("hint").hidden = true; });
+if (/\bLine\//i.test(navigator.userAgent) && !/[?&]openExternalBrowser=1/.test(location.search))
+  location.replace(location.pathname + "?openExternalBrowser=1" + location.hash);
+$("theme").addEventListener("click", () => {
+  const dark = C.dark; const next = dark ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch(e){}
+  readColors(); render();
+});
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { readColors(); render(); });
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if (e.target.tagName === "SELECT") return;
+  if (e.code === "Space"){ e.preventDefault(); if (!recorder) setPlay(!playing); }
+  else if (e.code === "ArrowRight" && e.target !== seek){ T += 5; sync(); }
+  else if (e.code === "ArrowLeft" && e.target !== seek){ T -= 5; sync(); }
+});
+
+/* recording */
+let recorder = null, chunks = [];
+function stopRec(){ if (recorder && recorder.state !== "inactive") recorder.stop(); }
+$("rec").addEventListener("click", () => {
+  if (recorder){ playing = false; stopRec(); return; }
+  if (!window.MediaRecorder || !cv.captureStream){ alert(L("這個瀏覽器不支援錄製，請改用 Chrome 或 Edge。","This browser can't record; please use Chrome or Edge.")); return; }
+  const types = ["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
+  const stream = cv.captureStream(30);
+  chunks = [];
+  recorder = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:8e6} : {});
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, {type:"video/webm"}), url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "transistor-5nm-3nm-2nm.webm"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    recorder = null; $("rec").classList.remove("rec-on"); uiText();
+  };
+  speed = 1; $("speed").value = "1"; T = 0;
+  recorder.start(1000); $("rec").classList.add("rec-on"); uiText();
+  setPlay(true);
+});
+
+/* test hook */
+window.__video = { seek(tt){ T = tt; sync(); }, total: () => TOTAL, starts: () => starts.slice(), setLang(l){ lang = l; uiText(); }, meta(){ return SC.map((s,i) => ({start:starts[i], dur:s.dur, cues:s.cues.map(q => ({t:q[0], say:speechText(L(q[1], q[2]))}))})); }, frame(tt){ T = tt; render(); return cv.toDataURL("image/jpeg", 0.93); }, spoken(){ return SC.flatMap(s => s.cues.map(q => speechText(L(q[1], q[2])))); } };
+
+readColors(); uiText(); requestAnimationFrame(loop);
+if (document.fonts) document.fonts.ready.then(() => render());
+})();
+</script>
+</body>
+</html>
