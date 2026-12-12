@@ -8,7 +8,7 @@ Output: transistor_5nm_3nm_2nm_<lang>.mp4 next to index.html
 Timing: each caption line gets its own time slot. If the voice is longer than the slot, the
 picture holds just before the next caption (or before the scene's fade-out) until the line ends.
 """
-import asyncio, base64, json, pathlib, subprocess, sys
+import os, asyncio, base64, json, pathlib, subprocess, sys
 
 import edge_tts
 from playwright.sync_api import sync_playwright
@@ -20,6 +20,7 @@ VOICE = {"zh": "zh-TW-HsiaoChenNeural", "en": "en-US-AriaNeural"}[LANG]
 WORK = ROOT / "tools" / f"_build_{LANG}"
 WORK.mkdir(parents=True, exist_ok=True)
 OUT = ROOT / f"transistor_5nm_3nm_2nm_{LANG}.mp4"
+TMP = ROOT / f"transistor_5nm_3nm_2nm_{LANG}.part.mp4"  # renamed to OUT at the end (OUT may be open in a player)
 LEAD, TAIL, FADE = 0.3, 0.5, 0.45  # s before voice, gap after voice, scene fade-out length
 
 
@@ -90,7 +91,7 @@ def main():
         enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg",
                                 "-i", "-", "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
                                 "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "copy",
-                                "-movflags", "+faststart", "-shortest", str(OUT)], stdin=subprocess.PIPE)
+                                "-movflags", "+faststart", "-shortest", str(TMP)], stdin=subprocess.PIPE)
         nframes, seg_i, seg_out0 = int(total * FPS), 0, 0.0
         for f in range(nframes):
             u = f / FPS
@@ -112,6 +113,13 @@ def main():
         enc.stdin.close()
         enc.wait()
         browser.close()
+    if enc.returncode:
+        sys.exit(f"ffmpeg failed ({enc.returncode})")
+    try:
+        os.replace(TMP, OUT)
+    except PermissionError:
+        print(f"NOTE: {OUT.name} is open in another program; new video left at {TMP.name}")
+        return
     print("done:", OUT, f"{duration(OUT):.1f}s")
 
 

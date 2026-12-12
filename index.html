@@ -105,6 +105,7 @@ select{font:600 .85rem var(--f-mono);color:var(--fg);background:var(--panel);bor
   <nav class="stepper" id="chapters" aria-label="章節"></nav>
   <p class="note" id="dl"></p>
   <p class="note" id="note"></p>
+  <p class="note" id="credit"></p>
   <div class="hint" id="hint" role="status" hidden><b></b><ul></ul><button id="hint-x" type="button">✕</button></div>
 </div>
 
@@ -982,6 +983,34 @@ SC.push({ zh:"下一步", en:"What's next", dur:13,
     });
   }});
 
+/* 13. sources & credits */
+const SOURCES = () => [
+  ["TSMC", L("N5 / N3 / N2 技術頁與新聞稿（PPA、量產時程）","N5 / N3 / N2 technology pages and press releases (PPA, volume dates)")],
+  ["IEDM 2019", "G. Yeap et al., 5nm CMOS production technology platform (TSMC N5)"],
+  ["IEDM 2022", "S.-Y. Wu et al., 3nm CMOS FinFlex™ platform technology (TSMC N3)"],
+  ["IEDM 2024", "G. Yeap et al., 2nm platform technology with nanosheet transistors (TSMC N2)"],
+  ["VLSI 2012", "C. Auth et al., 22nm tri-gate transistors (Intel FinFET)"],
+  ["IRDS", L("國際元件與系統路線圖 More Moore 章節","International Roadmap for Devices and Systems, More Moore")],
+  [L("分析","Analyses"), L("WikiChip、TechInsights 的拆解與尺寸估計","WikiChip and TechInsights teardowns and dimension estimates")]];
+SC.push({ zh:"資料來源", en:"Sources & credits", dur:12,
+  cues:[[0,"資料來源：台積電公開說明、IEDM 與 VLSI 論文、IRDS 路線圖，以及 WikiChip、TechInsights 的分析","Sources: TSMC public statements, IEDM and VLSI papers, the IRDS roadmap, and analyses by WikiChip and TechInsights"],
+        [7,"本影片由 Masa TU 製作，2026 年，MIT 專案","Created by Masa TU, 2026, MIT project"]],
+  draw(t){
+    const x0 = 140, y0 = 190, rh = 74;
+    const src = SOURCES();
+    src.forEach((s, i) => withA(E(t, 0.3+i*0.35, 0.9+i*0.35), () => {
+      const y = y0 + i*rh;
+      txt(s[0], x0, y, {s:28, w:700, f:FD, c:C.accent, b:"middle"});
+      txt(s[1], x0+260, y, {s:26, c:C.fg, b:"middle"});
+      if (i < src.length-1){ ctx.fillStyle = C.line; ctx.fillRect(x0, y+rh/2, W-2*x0, 1.5); }
+    }));
+    withA(E(t,3,4), () => txt(L("＊尺寸為約略值，僅供教學比較。","* Dimensions are approximate. For teaching only."), x0, y0 + src.length*rh, {s:20, c:C.muted, b:"middle"}));
+    withA(E(t,7,8), () => {
+      txt(L("製作：Masa TU","Created by Masa TU"), W/2, 830, {s:56, w:700, f:FD, c:C.accent, a:"center"});
+      txt("2026 · MIT project", W/2, 892, {s:30, c:C.muted, a:"center"});
+    });
+  }});
+
 /* ================= timeline ================= */
 let starts = [], TOTAL = 0;
 function layout(){ starts = []; TOTAL = 0; SC.forEach(s => { starts.push(TOTAL); TOTAL += s.dur; }); }
@@ -1057,6 +1086,7 @@ function uiText(){
                         'Download narrated MP4: <a href="transistor_5nm_3nm_2nm_zh.mp4" download>Chinese</a> · <a href="transistor_5nm_3nm_2nm_en.mp4" download>English</a> · Interactive MOSFET animation: <a href="https://sinliongtoo.github.io/mosfet-carrier-flow/">MOSFET Carrier Flow</a>');
   $("narr").title = L("中文/英文語音旁白（跟隨語言切換）", "Chinese / English voice narration (follows the language button)");
   $("hint-x").setAttribute("aria-label", L("關閉", "Close"));
+  $("credit").textContent = L("資料來源：台積電公開說明、IEDM 2019/2022/2024 與 VLSI 2012 論文、IRDS、WikiChip、TechInsights · 製作：Masa TU · 2026 · MIT project","Sources: TSMC public statements, IEDM 2019/2022/2024 and VLSI 2012 papers, IRDS, WikiChip, TechInsights · Created by Masa TU · 2026 · MIT project");
   $("note").textContent = L("🔊 旁白：用瀏覽器內建語音朗讀字幕，語言跟著中文/EN 切換，旁白念完才進下一句 · 空白鍵播放/暫停 · ← → 跳 5 秒 · 點章節跳轉 · 「錄製 WebM」會從頭播一次並下載影片檔（錄製時請保持此分頁在前景；錄出的影片不含語音）",
                             "Space play/pause · ← → skip 5 s · click a chapter to jump · “Record WebM” plays once from the start and downloads a video file (keep this tab in front while recording; the recording has no voice) · 🔊 Voice reads the captions with the browser's built-in speech, follows the language button, and waits for each line to finish");
   buildChapters(); sync();
