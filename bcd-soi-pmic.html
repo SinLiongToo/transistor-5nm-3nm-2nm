@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMOS SOI · BCD-SOI PMIC 動畫影片 — 車用 ADAS 與 AI 資料中心</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Same palette and type system as index.html (5nm/3nm/2nm), extended with SOI BOX / DTI / LDMOS / thermal colours. */
+:root{
+  --bg:#0b0f15; --panel:#121821; --panel2:#18202b; --line:#253041; --fg:#e7edf5; --muted:#8693a6;
+  --accent:#f2b434; --accent-ink:#1a1305;
+  --electron:#4da3ff; --hole:#ff7a6b; --channel:#2dd4bf; --oxide:#8b7bf0; --metal:#c3ccd8;
+  --sub:#1f2a3a; --fin:#5b7ea8; --sti:#3a4658; --poly:#c48a4f; --sige:#e07ad0; --spacer:#7f8a9c;
+  --epin:#2f6fb8; --epip:#c65a4e; --deplete:#7c8aa3; --edge:#00000066; --ild:#4a5568;
+  --box:#7c6be6; --dti:#a698ff; --drift:#35789e; --heat:#ff5e4d; --safe:#22c55e;
+  --f-display:"Bricolage Grotesque","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,"Microsoft JhengHei",monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#f0f3f7; --line:#d5dce6; --fg:#121a24; --muted:#586577;
+  --accent:#b77a0b; --accent-ink:#ffffff;
+  --electron:#1d6fd6; --hole:#d8453a; --channel:#0d9a87; --oxide:#6650d0; --metal:#9aa6b6;
+  --sub:#d9e0ea; --fin:#7fa3cc; --sti:#bcc6d4; --poly:#d29a5e; --sige:#d35fc0; --spacer:#9aa4b3;
+  --epin:#5f9be0; --epip:#e0857a; --deplete:#8a97ad; --edge:#00000040; --ild:#c9d1dc;
+  --box:#6650d0; --dti:#7f6be6; --drift:#4e93ba; --heat:#d83a2e; --safe:#15803d;
+  color-scheme:light;
+}}
+:root[data-theme="light"]{
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#f0f3f7; --line:#d5dce6; --fg:#121a24; --muted:#586577;
+  --accent:#b77a0b; --accent-ink:#ffffff;
+  --electron:#1d6fd6; --hole:#d8453a; --channel:#0d9a87; --oxide:#6650d0; --metal:#9aa6b6;
+  --sub:#d9e0ea; --fin:#7fa3cc; --sti:#bcc6d4; --poly:#d29a5e; --sige:#d35fc0; --spacer:#9aa4b3;
+  --epin:#5f9be0; --epip:#e0857a; --deplete:#8a97ad; --edge:#00000040; --ild:#c9d1dc;
+  --box:#6650d0; --dti:#7f6be6; --drift:#4e93ba; --heat:#d83a2e; --safe:#15803d;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;transition:background .25s,color .25s}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.brandbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brandbar h1{font-family:var(--f-display);font-weight:700;font-size:1.35rem;margin:0;letter-spacing:-.01em;min-width:0}
+.brandbar h1 small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.75rem;color:var(--muted);letter-spacing:.02em}
+.hdr-icons{display:flex;gap:8px;flex:none}
+.iconbtn{font:600 .85rem var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.iconbtn:hover{border-color:var(--accent)}
+.iconbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.player{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.player canvas{width:100%;height:100%;display:block;cursor:pointer}
+.player:fullscreen{border-radius:0;border:0;background:#000;display:grid;place-items:center}
+.player:fullscreen canvas{width:auto;height:auto;max-width:100vw;max-height:100vh;aspect-ratio:16/9}
+.bigplay{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:44px;cursor:pointer;box-shadow:0 10px 40px #0007;display:grid;place-items:center;padding-left:8px}
+.bigplay[hidden]{display:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.controls .play{min-width:48px;justify-content:center;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.time{font:500 .85rem var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scrub{position:relative;flex:1 1 260px;min-width:200px;height:28px;display:flex;align-items:center}
+.scrub input{width:100%;accent-color:var(--accent);margin:0;position:relative;z-index:2;background:transparent}
+.marks{position:absolute;left:0;right:0;top:50%;height:14px;transform:translateY(-50%);pointer-events:none;z-index:1}
+.marks i{position:absolute;top:0;width:2px;height:14px;background:var(--muted);opacity:.55}
+select{font:600 .85rem var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stepper{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.stepper button{font:500 .8rem var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.stepper button.on{border-color:var(--accent);color:var(--accent)}
+.note{color:var(--muted);font-size:.82rem;margin:0;text-align:center}
+.hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:200;width:min(440px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:14px 44px 14px 16px;box-shadow:0 10px 40px #0006;font-size:.9rem}
+.hint ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.hint button{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:4px 8px}
+.note a{color:var(--accent)}
+.rec-on{border-color:var(--hole)!important;color:var(--hole)!important}
+@media (max-width:560px){.brandbar h1{font-size:1.1rem}.iconbtn{padding:8px 9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brandbar">
+    <h1 id="h-title">CMOS SOI · BCD-SOI PMIC<small id="h-sub">絕緣層上覆矽 · 車用 ADAS · AI 資料中心 · 晶圓代工節點</small></h1>
+    <div class="hdr-icons">
+      <button class="iconbtn" id="lang" type="button"><span id="lang-lab">EN</span></button>
+      <button class="iconbtn" id="theme" type="button" aria-label="切換色彩主題">◐</button>
+    </div>
+  </header>
+
+  <div class="player" id="player">
+    <canvas id="cv" width="1920" height="1080" aria-label="動畫影片：CMOS SOI 與 BCD-SOI PMIC 製程解析"></canvas>
+    <button class="bigplay" id="bigplay" type="button" aria-label="播放">▶</button>
+  </div>
+
+  <div class="controls">
+    <button class="iconbtn play" id="play" type="button" aria-label="播放">▶</button>
+    <span class="time" id="time">0:00 / 0:00</span>
+    <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="seek" min="0" max="10000" step="1" value="0" aria-label="進度"></div>
+    <select id="speed" aria-label="速度"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button class="iconbtn" id="narr" type="button" aria-pressed="false">🔊 <span id="narr-lab">旁白</span></button>
+    <button class="iconbtn" id="cc" type="button" aria-pressed="true">CC</button>
+    <button class="iconbtn" id="fs" type="button">⛶</button>
+    <button class="iconbtn" id="rec" type="button">⏺ <span id="rec-lab">錄製 WebM</span></button>
+  </div>
+
+  <nav class="stepper" id="chapters" aria-label="章節"></nav>
+  <p class="note" id="dl"></p>
+  <p class="note" id="note"></p>
+  <p class="note" id="credit"></p>
+  <div class="hint" id="hint" role="status" hidden><b></b><ul></ul><button id="hint-x" type="button">✕</button></div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const W = 1920, H = 1080;
+
+/* ---------- theme persistence ---------- */
+try {
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "light" || savedTheme === "dark") document.documentElement.setAttribute("data-theme", savedTheme);
+} catch (e) {}
+
+/* ---------- language ---------- */
+let lang = "zh";
+try { lang = localStorage.getItem("lang") || "zh"; } catch (e) {}
+if (lang !== "zh" && lang !== "en") lang = "zh";
+const L = (zh, en) => lang === "zh" ? zh : en;
+
+/* ---------- colours ---------- */
+const C = {};
+const KEYS = ["bg","panel","panel2","line","fg","muted","accent","accent-ink","electron","hole","channel","oxide","metal","sub","fin","sti","poly","sige","spacer","epin","epip","deplete","edge","ild","box","dti","drift","heat","safe"];
+function readColors(){
+  const cs = getComputedStyle(document.documentElement);
+  KEYS.forEach(k => C[k.replace("-","_")] = cs.getPropertyValue("--" + k).trim());
+  C.dark = lum(C.bg) < 0.5;
+}
+function hex(c){ c = c.replace("#",""); if (c.length === 3) c = c.split("").map(x=>x+x).join(""); return [0,2,4].map(i=>parseInt(c.substr(i,2),16)); }
+function lum(c){ const [r,g,b] = hex(c); return (0.299*r+0.587*g+0.114*b)/255; }
+function mix(a, b, k){ const A = hex(a), B = hex(b); return "rgb(" + A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(",") + ")"; }
+function rgba(c, a){ const [r,g,b] = hex(c); return `rgba(${r},${g},${b},${a})`; }
+
+/* ---------- math ---------- */
+const cl = (x,a=0,b=1) => Math.max(a, Math.min(b, x));
+const ease = x => x<=0 ? 0 : x>=1 ? 1 : x*x*(3-2*x);
+const sg = (t,a,b) => cl((t-a)/(b-a));
+const E = (t,a,b) => ease(sg(t,a,b));
+const lerp = (a,b,k) => a + (b-a)*k;
+
+/* ---------- 2D drawing ---------- */
+const FB = getComputedStyle(document.documentElement).getPropertyValue("--f-body");
+const FD = getComputedStyle(document.documentElement).getPropertyValue("--f-display");
+const FM = getComputedStyle(document.documentElement).getPropertyValue("--f-mono");
+function fnt(s, w=500, f=FB){ return `${w} ${s}px ${f}`; }
+function txt(s, x, y, o={}){
+  ctx.save();
+  ctx.font = fnt(o.s||28, o.w||500, o.f||FB);
+  ctx.fillStyle = o.c || C.fg; ctx.textAlign = o.a || "left"; ctx.textBaseline = o.b || "alphabetic";
+  if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+function tw(s, size, w=500, f=FB){ ctx.save(); ctx.font = fnt(size,w,f); const m = ctx.measureText(s).width; ctx.restore(); return m; }
+function wrap(s, maxW, size, w=500, f=FB){
+  ctx.save(); ctx.font = fnt(size,w,f);
+  const lines = [];
+  for (const seg of String(s).split("\n")){
+    const toks = seg.match(/[⺀-鿿豈-﫿＀-￯　-〿]|[^\s⺀-鿿豈-﫿＀-￯　-〿]+|\s+/g) || [];
+    let cur = "";
+    for (const tk of toks){
+      const test = cur + tk;
+      if (ctx.measureText(test).width > maxW && cur.trim()){
+        lines.push(cur.trimEnd()); cur = tk.trimStart();
+      } else cur = test;
+    }
+    if (cur.trim()) lines.push(cur.trim());
+  }
+  ctx.restore(); return lines;
+}
+function para(s, x, y, maxW, o={}){
+  const size = o.s||26, lh = o.lh || size*1.45;
+  const lines = wrap(s, maxW, size, o.w||500, o.f||FB);
+  lines.forEach((ln,i) => txt(ln, x, y + i*lh, o));
+  return lines.length * lh;
+}
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function card(x,y,w,h,o={}){
+  rr(x,y,w,h,o.r??18); ctx.fillStyle = o.fill || C.panel; ctx.fill();
+  ctx.lineWidth = o.lw||2; ctx.strokeStyle = o.stroke || C.line; ctx.stroke();
+}
+function withA(a, fn){ if (a <= 0.001) return; ctx.save(); ctx.globalAlpha *= cl(a); fn(); ctx.restore(); }
+function arrow(x1,y1,x2,y2,col,w=3,head=12){
+  const a = Math.atan2(y2-y1, x2-x1);
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2 - Math.cos(a)*head*.6, y2 - Math.sin(a)*head*.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2 - head*Math.cos(a-0.45), y2 - head*Math.sin(a-0.45));
+  ctx.lineTo(x2 - head*Math.cos(a+0.45), y2 - head*Math.sin(a+0.45));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dim(x1,y1,x2,y2,label,col,o={}){
+  arrow((x1+x2)/2,(y1+y2)/2,x1,y1,col,2.5,11); arrow((x1+x2)/2,(y1+y2)/2,x2,y2,col,2.5,11);
+  const mx=(x1+x2)/2+(o.dx||0), my=(y1+y2)/2+(o.dy||0);
+  if (label) txt(label, mx, my, {s:o.s||22, w:600, f:FM, c:col, a:o.a||"center", b:"middle"});
+}
+function callout(ax, ay, bx, by, label, o={}){
+  const col = o.c || C.fg;
+  ctx.save(); ctx.strokeStyle = rgba(C.muted.startsWith("#")?C.muted:"#8693a6", .9); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ax,ay,5,0,7); ctx.fill(); ctx.restore();
+  const right = bx >= ax;
+  txt(label, bx + (right?10:-10), by, {s:o.s||24, w:600, c:col, a:right?"left":"right", b:"middle"});
+}
+function pill(x, y, label, o={}){
+  const s = o.s||22, w = tw(label, s, 700, FM) + 28;
+  rr(x, y, w, s+16, 10); ctx.fillStyle = o.bg || C.accent; ctx.fill();
+  txt(label, x+14, y+(s+16)/2+1, {s, w:700, f:FM, c:o.c||C.accent_ink, b:"middle"});
+  return w;
+}
+function badge(x, y, label, col, o={}){
+  const s = o.s||20, w = tw(label, s, 700, FM) + 22;
+  const rx = o.a === "center" ? x - w/2 : o.a === "right" ? x - w : x;
+  rr(rx, y, w, s+14, 999); ctx.fillStyle = rgba(col, C.dark ? .2 : .14); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.stroke();
+  txt(label, rx+w/2, y+(s+14)/2+1, {s, w:700, f:FM, c:col, a:"center", b:"middle"});
+  return w;
+}
+function dots(pts, col, r=6, glow=true){
+  ctx.save(); ctx.fillStyle = col;
+  if (glow){ ctx.shadowColor = col; ctx.shadowBlur = 14; }
+  for (const [x,y] of pts){ ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+  ctx.restore();
+}
+
+/* ---------- isometric 3D helpers ---------- */
+function Iso(ox, oy, s){ const f = (x,y,z) => [ox + (x-y)*0.866*s, oy + (x+y)*0.5*s - z*s]; f.s = s; return f; }
+function isoFit(cx, cy, s, mx=50, my=30, mz=18){ return Iso(cx - (mx-my)*0.866*s, cy - ((mx+my)*0.5 - mz)*s, s); }
+const SH = {t:"rgba(255,255,255,.16)", r:"rgba(0,0,0,.24)"};
+function face(P, pts, fill, shade){
+  ctx.beginPath();
+  pts.forEach((p,i) => { const q = P(p[0],p[1],p[2]); i ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]); });
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+  if (shade){ ctx.fillStyle = shade; ctx.fill(); }
+  ctx.strokeStyle = C.edge; ctx.lineWidth = 1.3; ctx.stroke();
+}
+function box(P, x0,y0,z0,x1,y1,z1, col, o={}){
+  if (x1<=x0 || y1<=y0 || z1<=z0) return;
+  const f = o.faces || "tfr";
+  withA(o.a ?? 1, () => {
+    if (f.includes("f")) face(P, [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], col);
+    if (f.includes("r")) face(P, [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], col, SH.r);
+    if (f.includes("t")) face(P, [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], col, SH.t);
+  });
+}
+
+/* 3D Bulk BCD slab */
+function isoBulkBCD(P){
+  box(P, 0,0,-26, 100,60,12, C.sub);
+  // N-well / HV island with junction guard ring
+  box(P, 6,6,0, 44,54,12.5, C.epin, {faces:"tf"});
+  box(P, 54,6,0, 94,54,12.5, C.drift, {faces:"tfr"});
+  // Guard ring strip
+  box(P, 45,4,8, 52,56,13, C.epip, {faces:"tf"});
+  // Gates / Metals
+  box(P, 18,12,12.5, 32,48,20, C.metal);
+  box(P, 64,10,12.5, 84,50,22, C.accent);
+}
+
+/* 3D BCD-on-SOI + DTI slab */
+function isoSOIBCD(P, o={}){
+  const lift = o.lift || 0;
+  // Handle Si substrate
+  box(P, 0,0,-28, 100,60,-10, C.sub);
+  // Buried Oxide (BOX)
+  box(P, 0,0,-10, 100,60,0, C.box);
+  // Active Si islands separated by DTI
+  box(P, 0,0,0+lift, 45,60,18+lift, C.fin);
+  box(P, 45,0,0+lift, 52,60,18.5+lift, C.dti);
+  box(P, 52,0,0+lift, 100,60,18+lift, C.drift);
+  // Devices on top
+  box(P, 12,12,18+lift, 32,48,25+lift, C.channel);
+  box(P, 64,10,18+lift, 86,50,27+lift, C.accent);
+}
+
+/* 3D Mini power block stack (ADAS / AI Rack) */
+function isoPowerStack(P, t){
+  box(P, 4,8,-18, 96,52,-4, C.panel2);
+  box(P, 8,12,-4, 34,48,14, C.box);
+  box(P, 40,12,-4, 64,48,14, C.electron);
+  box(P, 70,12,-4, 92,48,18, C.channel);
+  const u = (t*0.55) % 1;
+  const p = P(18 + 66*u, 30, 18);
+  dots([p], C.accent, 6);
+}
+
+/* step list helper */
+function steps(list, times, t, x, y, w){
+  let cur = 0; times.forEach((s,i) => { if (t >= s) cur = i; });
+  const rowH = Math.min(108, 700 / list.length);
+  list.forEach((st, i) => {
+    const yy = y + i*rowH, on = i === cur, done = i < cur;
+    withA(E(t, times[i]-0.6, times[i]) * 0.65 + 0.35, () => {
+      if (on){ rr(x-12, yy-8, w+24, rowH-12, 12); ctx.fillStyle = C.panel2; ctx.fill(); ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(x+20, yy+24, 19, 0, 7); ctx.fillStyle = on ? C.accent : done ? C.channel : C.panel2; ctx.fill();
+      txt(done ? "✓" : String(i+1), x+20, yy+25, {s:20, w:700, f:FM, c:on||done ? C.bg : C.muted, a:"center", b:"middle"});
+      const lines = wrap(L(st[0], st[1]), w-60, 23, on?600:500);
+      lines.slice(0,2).forEach((ln,k) => txt(ln, x+52, yy+24 + k*29, {s:23, w:on?600:500, c:on?C.fg:C.muted, b:"middle"}));
+    });
+  });
+  return cur;
+}
+
+/* ================= SCENES ================= */
+const SC = [];
+
+/* 1. Intro */
+SC.push({ zh:"片頭", en:"Intro", dur:12,
+  cues:[
+    [0, "CMOS SOI 與 BCD-on-SOI：如何為車用 ADAS 與 AI 資料中心打造高可靠 PMIC", "CMOS SOI and BCD-on-SOI: building high-reliability PMICs for ADAS cars and AI data centers"],
+    [6, "我們會看懂 SOI 絕緣結構、自熱取捨、電源樹分工，以及晶圓代工節點選型", "We cover SOI dielectric isolation, self-heating trade-offs, power-tree roles, and foundry node choices"]
+  ],
+  draw(t){
+    withA(E(t,0.2,1.2), () => {
+      txt("CMOS SOI · BCD-SOI PMIC", W/2, 225, {s:90, w:700, f:FD, c:C.accent, a:"center"});
+      txt(L("絕緣層上覆矽 · 車用 ADAS · AI 資料中心 · 晶圓代工節點","Silicon-on-Insulator · ADAS Automotive · AI Data Center · Foundry Nodes"), W/2, 295, {s:34, w:500, c:C.muted, a:"center"});
+    });
+    const items = [
+      [L("Bulk BCD（塊材）","Bulk BCD"), L("PN 接面隔離 · 成本低","Junction isolation · low cost"), P => isoBulkBCD(P)],
+      [L("BCD-on-SOI + DTI","BCD-on-SOI + DTI"), L("BOX 埋氧化層 + 深溝槽完全絕緣","BOX + deep trench dielectric isolation"), P => isoSOIBCD(P)],
+      [L("ADAS 與資料中心","ADAS & Data Center"), L("48 V / 12 V → 0.8 V 電源樹","48 V / 12 V → 0.8 V power tree"), P => isoPowerStack(P, t)]
+    ];
+    items.forEach((it, i) => {
+      const a = E(t, 1.5+i*1.1, 2.6+i*1.1), cx = 400 + i*560;
+      withA(a, () => {
+        it[2](isoFit(cx, 565 + (1-a)*36, 2.8));
+        txt(it[0], cx, 855, {s:34, w:700, f:FD, a:"center"});
+        txt(it[1], cx, 898, {s:23, w:500, f:FM, c:C.muted, a:"center"});
+      });
+      if (i < 2) withA(E(t, 2.6+i*1.1, 3.2+i*1.1), () => arrow(cx+200, 560, cx+340, 560, C.accent, 5, 20));
+    });
+  }});
+
+/* 2. What is BCD & SOI */
+SC.push({ zh:"什麼是 BCD 與 SOI", en:"What is BCD & SOI", dur:21,
+  cues:[
+    [0, "PMIC 常用 BCD 製程，把雙載子類比、CMOS 數位控制、與高壓 DMOS 開關整合在同一顆晶片", "PMICs rely on BCD processes integrating Bipolar analog, CMOS logic, and high-voltage DMOS power switches on one die"],
+    [7, "BCD-on-SOI 在主動矽層下方加入埋氧化層 BOX，再以深溝槽 DTI 切出完全絕緣的矽島", "BCD-on-SOI adds a buried oxide (BOX) under the active silicon and uses deep trenches (DTI) to form isolated silicon islands"],
+    [14.5, "注意：高壓 PMIC 用的是微米級厚膜 SOI，而非僅 6 奈米薄、專攻低壓邏輯的 FD-SOI", "Note: HV PMICs use micron-scale thick-film SOI, not ultra-thin ~6 nm FD-SOI built for low-voltage logic"]
+  ],
+  draw(t){
+    /* Left: BCD-on-SOI cross-section */
+    const x0 = 90, y0 = 165, cw = 1130, ch = 720;
+    card(x0, y0, cw, ch);
+    txt(L("BCD-on-SOI + DTI 剖面結構","BCD-on-SOI + DTI cross-section"), x0+30, y0+48, {s:28, w:700, f:FD, c:C.accent});
+
+    const sx = x0+45, sw = cw-90;
+    const subY = y0+545, subH = 135;
+    const boxY = y0+475, boxH = 70;
+    const siY  = y0+235, siH  = 240;
+
+    /* Handle substrate */
+    withA(E(t,0.3,1.2), () => {
+      ctx.fillStyle = C.sub; ctx.fillRect(sx, subY, sw, subH);
+      txt(L("支撐矽基板（Handle Silicon）","Handle silicon substrate"), sx+sw/2, subY+subH/2+4, {s:25, w:600, c:C.muted, a:"center", b:"middle"});
+    });
+    /* BOX layer */
+    withA(E(t,6.5,7.8), () => {
+      const bw = sw * E(t,6.5,8.2);
+      ctx.fillStyle = C.box; ctx.fillRect(sx, boxY, bw, boxH);
+      txt(L("埋氧化層 BOX（SiO₂，約 0.5–2 µm 絕緣層）","Buried oxide BOX (SiO₂, ~0.5–2 µm insulator)"), sx+sw/2, boxY+boxH/2+2, {s:24, w:700, c:"#fff", a:"center", b:"middle"});
+    });
+    /* Active silicon 3 islands */
+    const dtiW = 28;
+    const islW = (sw - dtiW*4) / 3;
+    const islands = [
+      { label:L("B · 雙載子類比","B · Bipolar analog"), sub:L("基準電壓 / 放大器","Bandgap / Op-amp"), col:C.epip, t0:1.2 },
+      { label:L("C · CMOS 數位控制","C · CMOS logic"), sub:L("SPI / PMBus / 安全監控","SPI / PMBus / Safety"), col:C.channel, t0:2.6 },
+      { label:L("D · 高壓 LDMOS","D · HV LDMOS"), sub:L("20 V – 200 V+ 功率開關","20 V – 200 V+ power switch"), col:C.accent, t0:4.0 }
+    ];
+    islands.forEach((is, idx) => {
+      const ix = sx + dtiW + idx*(islW + dtiW);
+      withA(E(t, is.t0, is.t0+1), () => {
+        ctx.fillStyle = C.fin; ctx.fillRect(ix, siY, islW, siH);
+        // Active device schematic inside each island
+        if (idx === 0){
+          ctx.fillStyle = C.epin; ctx.fillRect(ix+25, siY+18, islW-50, 95);
+          ctx.fillStyle = C.epip; ctx.fillRect(ix+55, siY+18, islW-110, 56);
+          ctx.fillStyle = C.electron; ctx.fillRect(ix+95, siY+18, islW-190, 26);
+          txt("NPN / PNP", ix+islW/2, siY+155, {s:22, w:700, f:FM, c:"#fff", a:"center"});
+        } else if (idx === 1){
+          // NMOS + PMOS pair
+          ctx.fillStyle = C.epin; ctx.fillRect(ix+22, siY+12, 36, 36); ctx.fillRect(ix+102, siY+12, 36, 36);
+          ctx.fillStyle = C.metal; ctx.fillRect(ix+56, siY-22, 48, 28);
+          ctx.fillStyle = C.epip; ctx.fillRect(ix+175, siY+12, 36, 36); ctx.fillRect(ix+255, siY+12, 36, 36);
+          ctx.fillStyle = C.metal; ctx.fillRect(ix+209, siY-22, 48, 28);
+          ctx.fillStyle = C.oxide; ctx.fillRect(ix+56, siY+6, 48, 6); ctx.fillRect(ix+209, siY+6, 48, 6);
+          txt("1.8V / 5V CMOS", ix+islW/2, siY+155, {s:22, w:700, f:FM, c:"#fff", a:"center"});
+        } else {
+          // LDMOS with drift region & field plate
+          ctx.fillStyle = C.drift; ctx.fillRect(ix+115, siY+12, islW-135, 110);
+          ctx.fillStyle = C.epip; ctx.fillRect(ix+22, siY+12, 95, 78);
+          ctx.fillStyle = C.epin; ctx.fillRect(ix+34, siY+12, 34, 34);
+          ctx.fillStyle = C.epin; ctx.fillRect(ix+islW-62, siY+12, 34, 42);
+          ctx.fillStyle = C.oxide; ctx.fillRect(ix+68, siY+4, 120, 8);
+          ctx.fillStyle = C.accent; ctx.fillRect(ix+70, siY-24, 110, 28);
+          txt("N-Drift (RESURF)", ix+islW/2+25, siY+92, {s:19, w:600, f:FM, c:"#fff", a:"center"});
+          txt("40V – 200V+", ix+islW/2, siY+155, {s:22, w:700, f:FM, c:C.accent, a:"center"});
+        }
+        badge(ix+islW/2, siY-92, is.label, is.col, {s:20, a:"center"});
+        txt(is.sub, ix+islW/2, siY+212, {s:20, w:600, c:"#e7edf5", a:"center"});
+      });
+    });
+
+    /* DTI walls slicing down */
+    withA(E(t,8.5,10.2), () => {
+      const dh = siH * E(t,8.5,10.5);
+      for (let k=0;k<4;k++){
+        const dx = sx + k*(islW + dtiW);
+        ctx.fillStyle = C.dti; ctx.fillRect(dx, siY, dtiW, dh);
+      }
+      callout(sx + islW + dtiW*1.5, siY+60, sx + islW + dtiW*1.5 + 15, siY-115, L("DTI 深溝槽隔離（直達 BOX）","DTI trench (down to BOX)"), {c:C.dti, s:22});
+    });
+
+    /* Right comparison card: Thick-film SOI vs FD-SOI */
+    withA(E(t,14.2,15.5), () => {
+      const rx = 1260, ry = 165, rw = 570, rh = 720;
+      card(rx, ry, rw, rh);
+      txt(L("兩種 SOI 別搞混！","Two very different SOIs"), rx+28, ry+52, {s:30, w:700, f:FD, c:C.accent});
+
+      /* Card A: Thick-film PD-SOI / Smart Power */
+      rr(rx+24, ry+86, rw-48, 280, 14); ctx.fillStyle = C.panel2; ctx.fill();
+      ctx.strokeStyle = C.channel; ctx.lineWidth = 2.5; ctx.stroke();
+      txt(L("厚膜 PD-SOI / BCD-SOI","Thick-film PD-SOI / BCD-SOI"), rx+44, ry+126, {s:25, w:700, c:C.channel});
+      badge(rx+rw-44, ry+100, L("高壓 PMIC 主力","HV PMIC"), C.channel, {s:17, a:"right"});
+      para(L("• 主動矽厚：0.5 – 5 µm\n• 埋氧化層 BOX：0.5 – 2 µm\n• 耐壓：40 V – 375 V+（可整合 LDMOS）\n• 用途：車用 ADAS、48V 資料中心閘極驅動",
+             "• Active Si: 0.5 – 5 µm\n• BOX thickness: 0.5 – 2 µm\n• Voltage: 40 V – 375 V+ (LDMOS ready)\n• Use: ADAS HV PMIC, 48 V gate drivers"), rx+44, ry+166, rw-88, {s:21, lh:36});
+
+      /* Card B: FD-SOI */
+      rr(rx+24, ry+392, rw-48, 280, 14); ctx.fillStyle = C.panel2; ctx.fill();
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 2; ctx.stroke();
+      txt(L("超薄 FD-SOI（22FDX）","Thin FD-SOI (22FDX)"), rx+44, ry+432, {s:25, w:700, c:C.fg});
+      badge(rx+rw-44, ry+406, L("低壓邏輯/RF","Low-V Logic"), C.muted, {s:17, a:"right"});
+      para(L("• 主動矽厚：僅 ~6 – 7 nm\n• 埋氧化層 BOX：僅 ~20 – 25 nm\n• 耐壓：≤ 1.8 V – 3.3 V（不適合高壓功率）\n• 用途：超低功耗 IoT PMU、雷達數位/RF",
+             "• Active Si: only ~6 – 7 nm\n• BOX thickness: only ~20 – 25 nm\n• Voltage: ≤ 1.8 V – 3.3 V (not HV power)\n• Use: ultra-low-power IoT PMU, radar RF"), rx+44, ry+472, rw-88, {s:21, lh:36});
+    });
+  }});
+
+/* 3. Isolation: Bulk vs SOI */
+SC.push({ zh:"絕緣隔離：Bulk vs SOI", en:"Isolation: Bulk vs SOI", dur:24,
+  cues:[
+    [0, "為什麼車用與 48 V 系統喜歡 SOI？關鍵就在「基板隔離」", "Why do automotive and 48 V systems favour SOI? It comes down to substrate isolation"],
+    [6, "在 Bulk 塊材中，所有元件共用 p 型基板；一旦功率端出現負壓突波，會觸發寄生雙載子與閂鎖效應", "In bulk BCD, all blocks share one p-substrate; a negative inductive transient can trigger parasitic bipolars and latch-up"],
+    [13.5, "換成 BCD-on-SOI，埋氧化層與深溝槽把每個區塊徹底封進絕緣盒，漏電與雜訊完全切斷", "In BCD-on-SOI, BOX and DTI seal each block in an oxide tub, stopping substrate injection and cross-talk"],
+    [19.5, "這讓高邊浮接開關更容易做，也能滿足車用 ISO 26262 ASIL-D 的故障隔離與 175 °C 低漏電", "Floating high-side domains become clean, enabling ISO 26262 ASIL-D fault isolation and low leakage at 175 °C"]
+  ],
+  draw(t){
+    const spike = E(t, 6.2, 8.0);
+    const pulse = (Math.sin(t*7) + 1) * 0.5;
+
+    /* Left panel: Bulk BCD */
+    const lx = 80, ly = 160, pw = 850, ph = 720;
+    card(lx, ly, pw, ph);
+    txt(L("Bulk BCD（接面隔離）","Bulk BCD (junction isolation)"), lx+28, ly+48, {s:30, w:700, f:FD, c:C.hole});
+    badge(lx+pw-28, ly+24, L("共用 p 型基板","Shared p-sub"), C.hole, {s:18, a:"right"});
+
+    const bSubY = ly+250, bSubH = 300;
+    ctx.fillStyle = C.sub; ctx.fillRect(lx+30, bSubY, pw-60, bSubH);
+    txt(L("共用 p 型基板（導電路徑）","Shared p-type substrate (conductive path)"), lx+pw/2, bSubY+bSubH-34, {s:22, w:600, c:C.muted, a:"center"});
+
+    /* Power switch island (left) & Analog/Safety island (right) */
+    ctx.fillStyle = C.drift; ctx.fillRect(lx+65, bSubY, 270, 125);
+    txt(L("功率開關 SW","Power switch SW"), lx+200, bSubY+52, {s:23, w:700, c:"#fff", a:"center"});
+    txt(L("感性負壓 −2 V !","Inductive −2 V!"), lx+200, bSubY+88, {s:21, w:700, f:FM, c:spike>0.2 ? "#fde68a" : "#dbeafe", a:"center"});
+
+    // Guard ring in middle
+    ctx.fillStyle = C.epip; ctx.fillRect(lx+365, bSubY, 120, 95);
+    txt(L("寬保護環","Wide guard ring"), lx+425, bSubY+55, {s:18, w:700, c:"#fff", a:"center"});
+
+    ctx.fillStyle = C.epin; ctx.fillRect(lx+515, bSubY, 270, 125);
+    txt(L("類比 / 安全監控","Analog / Safety"), lx+650, bSubY+52, {s:23, w:700, c:"#fff", a:"center"});
+    txt(spike>0.3 ? L("雜訊干擾 / 誤動作","Noise / fault!") : L("基準電壓 / ADC","Bandgap / ADC"), lx+650, bSubY+88, {s:21, w:700, f:FM, c:spike>0.3 ? "#fecaca" : "#fff", a:"center"});
+
+    /* Animated parasitic substrate current under the guard ring */
+    if (spike > 0.05){
+      withA(spike, () => {
+        const p0 = [lx+200, bSubY+125], c1 = [lx+425, bSubY+245], p1 = [lx+650, bSubY+125];
+        ctx.save(); ctx.setLineDash([10,8]); ctx.strokeStyle = C.hole; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(...p0); ctx.quadraticCurveTo(...c1, ...p1); ctx.stroke(); ctx.restore();
+        const pts = [];
+        for (let i=0;i<8;i++){
+          const u = (t*0.55 + i/8) % 1;
+          const x = (1-u)*(1-u)*p0[0] + 2*u*(1-u)*c1[0] + u*u*p1[0];
+          const y = (1-u)*(1-u)*p0[1] + 2*u*(1-u)*c1[1] + u*u*p1[1];
+          pts.push([x,y]);
+        }
+        dots(pts, C.hole, 7);
+        txt(L("寄生 NPN 導通 → 基板注入與閂鎖（Latch-up）","Parasitic NPN turns on → substrate injection & latch-up"), lx+pw/2, bSubY+228, {s:21, w:700, c:C.hole, a:"center"});
+      });
+    }
+    /* Waveform monitor at bottom of Left card */
+    rr(lx+40, ly+580, pw-80, 108, 12); ctx.fillStyle = C.panel2; ctx.fill();
+    txt(L("安全監控輸出（受基板雜訊干擾）：","Safety monitor rail (corrupted by substrate noise):"), lx+60, ly+612, {s:20, w:600, c:C.muted});
+    ctx.save(); ctx.strokeStyle = spike>0.2 ? C.hole : C.channel; ctx.lineWidth = 3; ctx.beginPath();
+    for (let x=0;x<=730;x+=8){
+      const noise = spike * (Math.sin(x*0.18 + t*18)*14 + Math.sin(x*0.43 - t*24)*8);
+      const yy = ly+652 + noise;
+      x===0 ? ctx.moveTo(lx+60+x, yy) : ctx.lineTo(lx+60+x, yy);
+    }
+    ctx.stroke(); ctx.restore();
+
+    /* Right panel: BCD-on-SOI */
+    const rx = 990, ry = 160;
+    card(rx, ry, pw, ph);
+    txt(L("BCD-on-SOI + DTI（介電質隔離）","BCD-on-SOI + DTI (dielectric isolation)"), rx+28, ry+48, {s:30, w:700, f:FD, c:C.channel});
+    badge(rx+pw-28, ry+24, L("零閂鎖 Latch-up free","Latch-up free"), C.channel, {s:18, a:"right"});
+
+    const sTop = ry+250, sSiH = 165, sBoxH = 52, sSubH = 83;
+    ctx.fillStyle = C.sub; ctx.fillRect(rx+30, sTop+sSiH+sBoxH, pw-60, sSubH);
+    txt(L("支撐基板（與上方電路完全絕緣）","Handle substrate (fully insulated)"), rx+pw/2, sTop+sSiH+sBoxH+sSubH/2+4, {s:21, w:600, c:C.muted, a:"center", b:"middle"});
+
+    // BOX
+    ctx.fillStyle = C.box; ctx.fillRect(rx+30, sTop+sSiH, pw-60, sBoxH);
+    txt("BOX (SiO₂)", rx+pw/2, sTop+sSiH+sBoxH/2+2, {s:22, w:700, f:FM, c:"#fff", a:"center", b:"middle"});
+
+    // Islands + DTI
+    ctx.fillStyle = C.drift; ctx.fillRect(rx+58, sTop, 330, sSiH);
+    ctx.fillStyle = C.dti;   ctx.fillRect(rx+30, sTop, 28, sSiH);
+    ctx.fillStyle = C.dti;   ctx.fillRect(rx+388, sTop, 32, sSiH);
+    ctx.fillStyle = C.dti;   ctx.fillRect(rx+pw-58, sTop, 28, sSiH);
+    ctx.fillStyle = C.fin;   ctx.fillRect(rx+420, sTop, 372, sSiH);
+
+    txt(L("高壓浮接功率島","Floating HV power island"), rx+223, sTop+56, {s:23, w:700, c:"#fff", a:"center"});
+    txt(L("100 V / 負壓突波 −2 V","100 V / −2 V swing"), rx+223, sTop+94, {s:21, w:700, f:FM, c:"#fde68a", a:"center"});
+
+    txt(L("類比 / ASIL-D 安全島","Analog / ASIL-D island"), rx+606, sTop+56, {s:23, w:700, c:"#fff", a:"center"});
+    txt(L("完全隔離 · 靜默穩定","Fully isolated · quiet"), rx+606, sTop+94, {s:21, w:700, f:FM, c:"#a7f3d0", a:"center"});
+
+    /* Animated blocked wave on SOI */
+    withA(E(t,13.5,14.8), () => {
+      // Glow on DTI & BOX barrier
+      ctx.save(); ctx.strokeStyle = C.channel; ctx.lineWidth = 4; ctx.shadowColor = C.channel; ctx.shadowBlur = 14*pulse+6;
+      ctx.strokeRect(rx+388, sTop, 32, sSiH);
+      ctx.strokeRect(rx+58, sTop+sSiH, 330, sBoxH);
+      ctx.restore();
+      arrow(rx+280, sTop+125, rx+380, sTop+125, C.accent, 4, 14);
+      txt("✕", rx+404, sTop+125, {s:26, w:700, c:C.channel, a:"center", b:"middle"});
+      txt(L("DTI 寬度遠小於保護環 → 省面積","Narrow DTI vs guard ring → smaller die"), rx+pw/2, sTop-28, {s:22, w:700, c:C.dti, a:"center"});
+    });
+
+    /* Clean waveform at bottom of Right card */
+    rr(rx+40, ry+580, pw-80, 108, 12); ctx.fillStyle = C.panel2; ctx.fill();
+    txt(L("安全監控輸出（無基板耦合，平穩如鏡）：","Safety monitor rail (zero substrate coupling, rock steady):"), rx+60, ry+612, {s:20, w:600, c:C.muted});
+    ctx.save(); ctx.strokeStyle = C.channel; ctx.lineWidth = 3.5; ctx.beginPath();
+    ctx.moveTo(rx+60, ry+652); ctx.lineTo(rx+790, ry+652); ctx.stroke(); ctx.restore();
+
+    withA(E(t,19.5,20.8), () => {
+      badge(rx+190, ry+116, L("175 °C 低漏電","Low 175 °C leak"), C.safe, {s:19, a:"center"});
+      badge(rx+455, ry+116, "ISO 26262 ASIL-D", C.accent, {s:19, a:"center"});
+      badge(rx+700, ry+116, L("高 dV/dt 免疫","High dV/dt"), C.dti, {s:19, a:"center"});
+    });
+  }});
+
+/* 4. Self-heating & limits */
+SC.push({ zh:"自熱效應與代價", en:"Self-heating & limits", dur:22,
+  cues:[
+    [0, "既然 SOI 這麼好，為什麼不是每顆 PMIC 都用？最大瓶頸是「自熱效應」", "If SOI is so good, why not use it everywhere? The #1 bottleneck is self-heating"],
+    [6.5, "二氧化矽埋氧化層的導熱係數只有矽的約百分之一，會把大電流功率電晶體產生的熱擋在上面", "The SiO₂ buried oxide conducts heat ~100× worse than silicon, trapping heat in high-current power FETs"],
+    [13.5, "因此 50 到 100 安培的 CPU、GPU 核心供電仍選用塊材 BCD 或垂直溝槽 MOSFET", "So 50–100 A/phase CPU and GPU core stages still use bulk BCD or vertical Trench MOSFETs"],
+    [18, "此外 SOI 晶圓與深溝槽製程成本較高，多跑在 8 吋廠，需要為每個區塊精打細算", "SOI wafers and DTI also add cost, mostly on 200 mm fabs—so SOI is used only where isolation pays off"]
+  ],
+  draw(t){
+    const heat = E(t, 6.2, 11.5);
+
+    /* Left: Bulk / Vertical MOSFET thermal dissipation */
+    const lx = 80, ly = 160, pw = 850, ph = 720;
+    card(lx, ly, pw, ph);
+    txt(L("Bulk 塊材 / 垂直功率 FET（散熱快）","Bulk / Vertical Power FET (fast cooling)"), lx+28, ly+48, {s:29, w:700, f:FD, c:C.channel});
+    badge(lx+pw-28, ly+24, "k_Si ≈ 150 W/m·K", C.channel, {s:18, a:"right"});
+
+    // Device + bulk silicon + thermal pad
+    ctx.fillStyle = C.sub; ctx.fillRect(lx+80, ly+240, pw-160, 290);
+    ctx.fillStyle = C.accent; ctx.fillRect(lx+250, ly+200, 350, 56);
+    txt(L("功率 MOSFET（70–100 A/相）","Power MOSFET (70–100 A/phase)"), lx+pw/2, ly+230, {s:23, w:700, c:C.accent_ink, a:"center", b:"middle"});
+    ctx.fillStyle = C.metal; ctx.fillRect(lx+80, ly+530, pw-160, 40);
+    txt(L("底部銅散熱墊 / PCB 導熱層","Bottom copper thermal pad / PCB"), lx+pw/2, ly+550, {s:20, w:700, c:C.bg, a:"center", b:"middle"});
+
+    // Animated downward heat arrows
+    for (let i=0;i<5;i++){
+      const ax = lx + 275 + i*75;
+      const off = ((t*75 + i*20) % 160);
+      arrow(ax, ly+268 + off*0.45, ax, ly+350 + off*0.85, C.channel, 4, 14);
+    }
+    txt(L("熱量直接垂直傳導到底部封裝散熱","Heat flows straight down into the package heatsink"), lx+pw/2, ly+625, {s:23, w:600, c:C.channel, a:"center"});
+    // Temp meter
+    rr(lx+120, ly+652, pw-240, 24, 12); ctx.fillStyle = C.panel2; ctx.fill();
+    rr(lx+120, ly+652, (pw-240)*0.42, 24, 12); ctx.fillStyle = C.channel; ctx.fill();
+    txt(L("接面溫升 ΔT_j：低","Junction ΔT_j: low"), lx+120, ly+700, {s:20, w:600, f:FM, c:C.muted});
+
+    /* Right: BCD-on-SOI thermal barrier */
+    const rx = 990, ry = 160;
+    card(rx, ry, pw, ph);
+    txt(L("BCD-on-SOI（BOX 隔熱瓶頸）","BCD-on-SOI (BOX thermal barrier)"), rx+28, ry+48, {s:29, w:700, f:FD, c:C.heat});
+    badge(rx+pw-28, ry+24, "k_SiO₂ ≈ 1.4 W/m·K (~100× ↓)", C.heat, {s:18, a:"right"});
+
+    // Layers
+    ctx.fillStyle = C.fin; ctx.fillRect(rx+80, ry+240, pw-160, 125);
+    ctx.fillStyle = C.box; ctx.fillRect(rx+80, ry+365, pw-160, 58);
+    ctx.fillStyle = C.sub; ctx.fillRect(rx+80, ry+423, pw-160, 107);
+    ctx.fillStyle = C.metal; ctx.fillRect(rx+80, ry+530, pw-160, 40);
+
+    // Hot glowing zone trapped above BOX
+    withA(heat, () => {
+      const grd = ctx.createRadialGradient(rx+pw/2, ry+295, 20, rx+pw/2, ry+295, 250);
+      grd.addColorStop(0, rgba(C.heat, 0.78));
+      grd.addColorStop(1, rgba(C.heat, 0));
+      ctx.fillStyle = grd; ctx.fillRect(rx+80, ry+240, pw-160, 125);
+    });
+
+    ctx.fillStyle = mix(C.accent, C.heat, heat); ctx.fillRect(rx+250, ry+200, 350, 56);
+    txt(L("高電流功率開關（自熱積聚）","High-current FET (self-heating)"), rx+pw/2, ry+230, {s:23, w:700, c:"#fff", a:"center", b:"middle"});
+    txt(L("BOX 埋氧化層：電的絕緣體，也是熱的隔熱牆","BOX SiO₂: great electrical insulator, thermal blanket"), rx+pw/2, ry+395, {s:20, w:700, c:"#fff", a:"center", b:"middle"});
+
+    // Bouncing heat arrows
+    withA(heat, () => {
+      const bob = Math.sin(t*7)*8;
+      for (let i=0;i<3;i++){
+        const ax = rx + 325 + i*100;
+        arrow(ax, ry+268, ax, ry+350+bob, C.heat, 4, 13);
+      }
+      // Sideways heat escape via top thick copper
+      arrow(rx+240, ry+218, rx+120, ry+170, C.accent, 3.5, 12);
+      arrow(rx+610, ry+218, rx+730, ry+170, C.accent, 3.5, 12);
+      txt(L("需靠頂層厚銅 / 覆晶銅柱向側面與上方導熱","Must pull heat upward via thick Cu metal / Cu pillars"), rx+pw/2, ry+146, {s:20, w:600, c:C.accent, a:"center"});
+    });
+
+    // Temp meter rising
+    rr(rx+120, ry+652, pw-240, 24, 12); ctx.fillStyle = C.panel2; ctx.fill();
+    rr(rx+120, ry+652, (pw-240)*(0.38 + 0.52*heat), 24, 12); ctx.fillStyle = mix(C.accent, C.heat, heat); ctx.fill();
+    txt(L("接面溫升 ΔT_j：高（限制單晶超大電流）","Junction ΔT_j: high (limits >30–50 A monolithic FETs)"), rx+120, ry+700, {s:20, w:600, f:FM, c:C.heat});
+
+    withA(E(t,17.8,19), () => {
+      txt(L("結論：SOI 適合中高壓控制與隔離；超大電流低壓功率級留給 Bulk BCD + 垂直 FET","Takeaway: SOI for HV isolation & control; Bulk BCD + vertical FETs for ultra-high current"), W/2, 922, {s:24, w:700, c:C.accent, a:"center"});
+    });
+  }});
+
+/* 5. Key BCD-SOI Process Flow */
+SC.push({ zh:"BCD-SOI 製程步驟", en:"BCD-SOI process flow", dur:27,
+  cues:[
+    [0, "一片 BCD-on-SOI 晶圓是怎麼做出來的？先從鍵合好的 SOI 基板開始：下方矽晶圓、中間 BOX、上方主動矽層", "How is a BCD-on-SOI wafer built? Start with a bonded SOI wafer: handle Si, BOX, and active silicon"],
+    [5, "第二步蝕刻深溝槽 DTI 直達 BOX，填入氧化層與多晶矽，切出彼此絕緣的矽島", "Step 2 etches deep trenches (DTI) down to the BOX and fills them with oxide/poly, carving isolated islands"],
+    [10, "第三步進行多組離子佈植，分別形成高壓漂移區（RESURF）、雙載子基極與 CMOS 井區", "Step 3 implants distinct wells: HV RESURF drift region, bipolar base, and CMOS wells"],
+    [15, "第四步長出雙厚度閘極氧化層：薄氧化層給低壓高速邏輯，厚場板氧化層給高壓 LDMOS", "Step 4 grows dual-thickness gate oxides: thin oxide for fast CMOS and thick field oxide for HV LDMOS"],
+    [20, "第五步完成源汲極摻雜，最後鋪設多層銅鋁導線與超厚頂層金屬 UTM，降低電阻並輔助散熱", "Step 5 finishes source/drain implants, followed by multi-layer interconnects and ultra-thick metal (UTM) for low resistance and cooling"]
+  ],
+  draw(t){
+    const list = [
+      ["SOI 起始晶圓（Handle + BOX + Active Si）","SOI starting wafer (Handle + BOX + Active Si)"],
+      ["深溝槽蝕刻與填充（DTI 直達 BOX）","Deep trench etch & fill (DTI down to BOX)"],
+      ["井區與高壓漂移區離子佈植","Well & HV RESURF drift implants"],
+      ["雙厚度閘極氧化層與多晶矽閘極","Dual gate oxide & poly/field-plate gate"],
+      ["源/汲極佈植（Bipolar + CMOS + LDMOS）","S/D implants (Bipolar + CMOS + LDMOS)"],
+      ["多層金屬 + 超厚頂層金屬（UTM）","Multi-layer metal + Ultra-Thick Metal (UTM)"]
+    ];
+    const times = [0.2, 5.0, 10.0, 15.0, 20.0, 22.8];
+    steps(list, times, t, 85, 185, 570);
+
+    /* Right animated cross-section canvas */
+    const cx = 710, cy = 170, cw = 1130, ch = 730;
+    card(cx, cy, cw, ch);
+
+    const sx = cx+55, sw = cw-110;
+    const subY = cy+565, subH = 115;
+    const boxY = cy+500, boxH = 65;
+    const siY  = cy+310, siH  = 190;
+
+    // Step 1: SOI wafer
+    withA(E(t,0.2,1.5), () => {
+      ctx.fillStyle = C.sub; ctx.fillRect(sx, subY, sw, subH);
+      ctx.fillStyle = C.box; ctx.fillRect(sx, boxY, sw, boxH);
+      ctx.fillStyle = C.fin; ctx.fillRect(sx, siY, sw, siH);
+      txt("Handle Si", sx+sw/2, subY+subH/2+4, {s:22, w:600, c:C.muted, a:"center", b:"middle"});
+      txt("BOX (SiO₂)", sx+sw/2, boxY+boxH/2+4, {s:22, w:700, f:FM, c:"#fff", a:"center", b:"middle"});
+    });
+
+    // Step 2: DTI etch & fill
+    const dtiEtch = E(t, 5.0, 7.2);
+    const dtiFill = E(t, 7.2, 9.0);
+    const dtiXs = [sx, sx+340, sx+680, sx+sw-26];
+    if (dtiEtch > 0.01){
+      const dh = siH * dtiEtch;
+      dtiXs.forEach(dx => {
+        ctx.fillStyle = C.bg; ctx.fillRect(dx, siY, 26, dh);
+        if (dtiFill > 0.01){
+          ctx.fillStyle = C.dti; ctx.fillRect(dx, siY + siH*(1-dtiFill), 26, siH*dtiFill);
+        }
+      });
+    }
+
+    // Step 3: Wells & RESURF drift
+    withA(E(t,10.0,12.5), () => {
+      // Island 1: Bipolar N-well
+      ctx.fillStyle = C.epin; ctx.fillRect(sx+50, siY+14, 240, 120);
+      // Island 2: CMOS N-well & P-well
+      ctx.fillStyle = C.epin; ctx.fillRect(sx+530, siY+14, 130, 110);
+      // Island 3: HV LDMOS P-body + N-drift
+      ctx.fillStyle = C.epip; ctx.fillRect(sx+725, siY+14, 85, 85);
+      ctx.fillStyle = C.drift; ctx.fillRect(sx+810, siY+14, 170, 115);
+      // Animated ion beam arrows during 10..13s
+      const beam = E(t,10.0,10.8)*(1-E(t,13.2,14.2));
+      withA(beam, () => {
+        for (let k=0;k<7;k++) arrow(sx+110+k*135, siY-85, sx+110+k*135, siY-10, C.accent, 3.5, 12);
+        txt(L("離子佈植 Ion Implantation","Ion Implantation"), sx+sw/2, siY-105, {s:24, w:700, c:C.accent, a:"center"});
+      });
+    });
+
+    // Step 4: Dual gate oxide & gates
+    withA(E(t,15.0,17.5), () => {
+      // CMOS gates (thin oxide)
+      ctx.fillStyle = C.oxide; ctx.fillRect(sx+415, siY-8, 52, 8); ctx.fillRect(sx+565, siY-8, 52, 8);
+      ctx.fillStyle = C.poly;  ctx.fillRect(sx+420, siY-44, 42, 36); ctx.fillRect(sx+570, siY-44, 42, 36);
+      // LDMOS stepped field-plate oxide + gate
+      ctx.fillStyle = C.oxide; ctx.fillRect(sx+785, siY-12, 42, 12); ctx.fillRect(sx+827, siY-22, 86, 22);
+      ctx.fillStyle = C.poly;  ctx.fillRect(sx+790, siY-52, 108, 30);
+      txt(L("薄閘極氧化層","Thin gate ox"), sx+515, siY-62, {s:19, w:600, c:C.oxide, a:"center"});
+      txt(L("場板氧化層（降電場）","Field-plate ox (RESURF)"), sx+850, siY-68, {s:19, w:600, c:C.accent, a:"center"});
+    });
+
+    // Step 5: S/D implants
+    withA(E(t,20.0,21.8), () => {
+      // Bipolar base/emitter
+      ctx.fillStyle = C.epip; ctx.fillRect(sx+90, siY, 160, 58);
+      ctx.fillStyle = C.electron; ctx.fillRect(sx+130, siY, 80, 26);
+      // CMOS S/D
+      ctx.fillStyle = C.electron; ctx.fillRect(sx+385, siY, 32, 30); ctx.fillRect(sx+465, siY, 32, 30);
+      ctx.fillStyle = C.epip; ctx.fillRect(sx+535, siY, 32, 30); ctx.fillRect(sx+615, siY, 32, 30);
+      // LDMOS S/D
+      ctx.fillStyle = C.electron; ctx.fillRect(sx+742, siY, 36, 30); ctx.fillRect(sx+932, siY, 36, 34);
+    });
+
+    // Step 6: ILD + Multi-layer metal + UTM
+    const mA = E(t, 22.8, 25.0);
+    if (mA > 0.01){
+      withA(mA, () => {
+        ctx.fillStyle = rgba(C.ild, 0.35); ctx.fillRect(sx, siY-195, sw, 195);
+        // Contacts/vias
+        const vias = [sx+170, sx+400, sx+480, sx+550, sx+630, sx+760, sx+950];
+        ctx.fillStyle = C.metal;
+        vias.forEach(vx => ctx.fillRect(vx-5, siY-120, 10, 120));
+        // M1/M2 routing
+        ctx.fillRect(sx+130, siY-124, 90, 14);
+        ctx.fillRect(sx+385, siY-124, 265, 14);
+        ctx.fillRect(sx+740, siY-124, 230, 14);
+        // Ultra-thick top metal (UTM) over LDMOS & power rails
+        ctx.fillStyle = C.accent;
+        ctx.fillRect(sx+740, siY-182, 230, 36);
+        ctx.fillRect(sx+755, siY-146, 16, 24); ctx.fillRect(sx+940, siY-146, 16, 24);
+        txt(L("超厚金屬 UTM（低阻 + 輔助散熱）","Ultra-Thick Metal (low R + cooling)"), sx+855, siY-204, {s:21, w:700, c:C.accent, a:"center"});
+      });
+    }
+
+    // Island labels
+    withA(E(t,9.0,10.2), () => {
+      txt("Bipolar", sx+183, siY+164, {s:22, w:700, f:FM, c:"#fff", a:"center"});
+      txt("CMOS", sx+523, siY+164, {s:22, w:700, f:FM, c:"#fff", a:"center"});
+      txt("HV LDMOS", sx+845, siY+164, {s:22, w:700, f:FM, c:C.accent, a:"center"});
+    });
+  }});
+
+/* 6. ADAS Car Power Tree */
+SC.push({ zh:"車用 ADAS 電源樹", en:"ADAS car power tree", dur:25,
+  cues:[
+    [0, "來看車用 ADAS 域控制器的三級電源樹：從 12 V 或 48 V 車用電池一路降到 0.8 V 核心電壓", "Look at a 3-stage ADAS domain-controller power tree: stepping a 12 V or 48 V battery down to 0.8 V core rails"],
+    [6.5, "第一級高壓主 PMIC 與 ASIL-D 安全晶片必須扛住 42 到 80 V 負載突降與 175 °C 高溫，最適合 BCD-on-SOI", "Stage 1 HV primary PMIC & ASIL-D safety SBC must survive 42–80 V load dumps and 175 °C—ideal for BCD-on-SOI"],
+    [13.5, "第二級多軌輔助 PMIC 負責雷達與鏡頭供電，數位邏輯較多，常用 12 吋 40 到 55 奈米 BCD", "Stage 2 multi-rail companion PMIC powers radar/cameras with dense digital control—often 300 mm 40–55 nm BCD"],
+    [19.5, "第三級 ADAS SoC 核心大電流達 50 到 150 安培，為避免自熱，改用塊材 BCD 或 DrMOS", "Stage 3 ADAS SoC core draws 50–150 A—skip SOI to avoid self-heating and use bulk BCD or DrMOS"]
+  ],
+  draw(t){
+    /* Top source bar */
+    withA(E(t,0.2,1.2), () => {
+      card(80, 155, 1760, 96, {fill:C.panel2});
+      txt(L("車用 12 V / 48 V 電池匯流排","Automotive 12 V / 48 V battery bus"), 120, 212, {s:30, w:700, f:FD, c:C.accent, b:"middle"});
+      badge(760, 182, L("負載突降 42–80 V","Load dump 42–80 V"), C.hole, {s:19});
+      badge(1110, 182, "AEC-Q100 Grade 1 / 0", C.dti, {s:19});
+      badge(1500, 182, "ISO 26262 ASIL-D", C.safe, {s:19});
+    });
+
+    const stages = [
+      {
+        x:80, title:L("① 高壓主 PMIC / 安全 SBC","① HV Primary PMIC / Safety SBC"),
+        rail:"12 V / 48 V → 5 V / 3.3 V", cur:"2 – 8 A",
+        verdict:L("✓ 最適合 BCD-on-SOI","✓ Ideal for BCD-on-SOI"), vcol:C.channel,
+        node:"180 nm / 110 nm SOI (XT018 / XT011)\n55 nm SOI/EPI (UMC)",
+        bullets:L("• DTI 物理隔離安全監控與功率級\n• 承受負壓突波不閂鎖\n• 175 °C 低漏電、低 EMI",
+                  "• DTI isolates safety monitor from power\n• Survives negative transients latch-up free\n• Low 175 °C leakage & low EMI"),
+        t0:6.2
+      },
+      {
+        x:680, title:L("② 多軌輔助 PMIC（感測器）","② Companion PMIC (Sensors)"),
+        rail:"5 V → 0.8 – 3.3 V (6–10 rails)", cur:"1 – 5 A / rail",
+        verdict:L("◐ 300mm 55nm SOI 或 Bulk BCD","◐ 300mm 55nm SOI or Bulk BCD"), vcol:C.accent,
+        node:"55 nm SOI/Bulk (UMC)\n40 nm / 90 nm Bulk BCD (TSMC)",
+        bullets:L("• 雷達 / 鏡頭 / LiDAR 低雜訊供電\n• 200k–500k 數位閘（時序、ADC）\n• 12 吋先進 BCD 縮減晶片面積",
+                  "• Low-noise rails for radar/camera/LiDAR\n• 200k–500k gates (sequencing, ADC)\n• 300 mm scaled BCD shrinks die area"),
+        t0:13.2
+      },
+      {
+        x:1280, title:L("③ ADAS SoC 核心供電 PoL","③ ADAS SoC Core PoL"),
+        rail:"5 V → 0.7 – 0.9 V", cur:"50 – 150 A",
+        verdict:L("✕ 避開 SOI（改用 Bulk / DrMOS）","✕ Skip SOI (Use Bulk / DrMOS)"), vcol:C.hole,
+        node:"40 – 65 nm 300 mm Bulk BCD\n+ Vertical Trench MOSFETs",
+        bullets:L("• 大電流下 SOI 埋氧化層阻礙散熱\n• 垂直 FET 導通電阻 R_DS(on) 更低\n• 底部直接散熱、每安培成本最佳",
+                  "• BOX traps heat at 50–150 A loads\n• Vertical FETs give lower R_DS(on)\n• Direct bottom cooling & best $/A"),
+        t0:19.2
+      }
+    ];
+
+    /* Connectors + animated current particles */
+    withA(E(t,2,3.5), () => {
+      arrow(642, 540, 676, 540, C.accent, 5, 16);
+      arrow(1242, 540, 1276, 540, C.accent, 5, 16);
+      const pts = [];
+      for (let i=0;i<6;i++){
+        const u = (t*0.35 + i/6) % 1;
+        pts.push([120 + u*1660, 272]);
+      }
+      dots(pts, C.accent, 5);
+    });
+
+    stages.forEach((st, idx) => {
+      const a = E(t, idx*0.7 + 1.5, idx*0.7 + 2.5);
+      const hi = E(t, st.t0, st.t0+0.8);
+      withA(a, () => {
+        card(st.x, 295, 560, 595, {stroke: hi>0.2 ? st.vcol : C.line, lw: hi>0.2 ? 3.5 : 2});
+        ctx.fillStyle = st.vcol; ctx.fillRect(st.x, 295, 560, 8);
+        txt(st.title, st.x+26, 348, {s:28, w:700, f:FD});
+        txt(st.rail, st.x+26, 388, {s:22, w:700, f:FM, c:C.electron});
+        txt(st.cur, st.x+26, 418, {s:21, w:700, f:FM, c:C.accent});
+        badge(st.x+26, 438, st.verdict, st.vcol, {s:19});
+
+        rr(st.x+26, 494, 508, 108, 12); ctx.fillStyle = C.panel2; ctx.fill();
+        txt(L("建議製程節點","Recommended nodes"), st.x+42, 522, {s:18, w:700, c:C.muted});
+        para(st.node, st.x+42, 552, 476, {s:19, lh:28, f:FM, w:600, c:C.fg});
+
+        para(st.bullets, st.x+26, 642, 508, {s:21, lh:38, c:hi>0.2 ? C.fg : C.muted});
+      });
+    });
+  }});
+
+/* 7. AI Data Center Power Tree */
+SC.push({ zh:"AI 資料中心電源樹", en:"AI data center power tree", dur:25,
+  cues:[
+    [0, "AI 伺服器機櫃普遍採用 48 V 配電，再經中間匯流排降壓，最後供給高達一千安培的 GPU 核心", "AI server racks use a 48 V bus, stepping through an intermediate bus down to 1,000+ A for GPU/XPU cores"],
+    [6.5, "前端 48 V 切換電容轉換器、eFuse 與 100 V GaN 閘極驅動需要高 dV/dt 抗干擾與浮接開關，是 BCD-SOI 的強項", "Front-end 48 V switched-cap IBCs, eFuses, and 100 V GaN gate drivers need high dV/dt immunity and floating switches—where BCD-SOI excels"],
+    [13.5, "多相數位 PWM 控制器屬於純低壓高速邏輯與 ADC，直接選用 28 到 55 奈米塊材 CMOS 成本最低", "Multi-phase digital PWM controllers are pure low-voltage logic + fast ADCs—best on 28–55 nm bulk CMOS"],
+    [19.5, "最後一級智慧功率級 DrMOS 每相高達 70 到 100 安培，絕不能用 SOI，必須靠塊材驅動搭配垂直溝槽 FET", "Final-stage DrMOS / SPS delivers 70–100 A/phase—never SOI; use bulk BCD drivers co-packaged with vertical Trench FETs"]
+  ],
+  draw(t){
+    withA(E(t,0.2,1.2), () => {
+      card(80, 155, 1760, 96, {fill:C.panel2});
+      txt(L("AI 機櫃 48 V 直流匯流排","AI rack 48 V DC power bus"), 120, 212, {s:30, w:700, f:FD, c:C.electron, b:"middle"});
+      badge(680, 182, L("耐壓 80–100 V","80–100 V rated"), C.dti, {s:19});
+      badge(1020, 182, L("單卡 > 1,000 W / 1,000 A+","1,000 W+ / 1,000 A+ GPU"), C.heat, {s:19});
+      badge(1460, 182, L("高頻 0.5–2 MHz","0.5–2 MHz switching"), C.accent, {s:19});
+    });
+
+    const stages = [
+      {
+        x:80, title:L("① 48 V IBC / GaN 驅動 / eFuse","① 48 V IBC / GaN Driver / eFuse"),
+        rail:"48 V → 12 V / 6 V (4:1 / 8:1)", cur:"80–100 V · High dV/dt",
+        verdict:L("✓ BCD-on-SOI 強項","✓ Strong fit for BCD-SOI"), vcol:C.channel,
+        node:"180 nm BCD-SOI (XT018 / TS18-SOI)\nTSMC 180nm 100V / UMC 55nm EPI",
+        bullets:L("• 飛跨電容（STC）需多組浮接開關\n• 抗 50–150 V/ns 極速切換雜訊\n• 低寄生電容提升高頻轉換效率",
+                  "• Flying-cap (STC) stacks floating switches\n• Immune to 50–150 V/ns fast dV/dt\n• Low C_sub boosts MHz switching efficiency"),
+        t0:6.2
+      },
+      {
+        x:680, title:L("② 多相數位 PWM 控制器","② Multi-Phase PWM Controller"),
+        rail:"3.3 V logic · 16–32 phases", cur:"500k – 2M+ digital gates",
+        verdict:L("○ 標準 Bulk CMOS（非 SOI）","○ Standard Bulk CMOS"), vcol:C.electron,
+        node:"28 nm – 55 nm Bulk CMOS\n(TSMC / UMC / GF)",
+        bullets:L("• SVID / AVSBus / PMBus 高速數位環路\n• 不含高壓功率元件\n• DDR5 PMIC 同理採 55–130 nm Bulk BCD",
+                  "• SVID / AVSBus / PMBus digital PID loop\n• No high-voltage power devices needed\n• DDR5 PMICs also use 55–130 nm Bulk BCD"),
+        t0:13.2
+      },
+      {
+        x:1280, title:L("③ 智慧功率級 SPS / DrMOS","③ Smart Power Stage / DrMOS"),
+        rail:"12 V → 0.7 – 1.0 V", cur:"70 – 100 A / phase",
+        verdict:L("✕ 絕不用 SOI（散熱受阻）","✕ Never SOI (Thermal wall)"), vcol:C.hole,
+        node:"40 – 65 nm 300 mm Bulk BCD\n+ Co-packaged Vertical Trench FET",
+        bullets:L("• 5×6 mm 小封裝承受百安培熱密度\n• BOX 隔熱層會讓接面溫度暴衝\n• 垂直導通 FET 擁有最低 R_DS(on)·A",
+                  "• Tiny 5×6 mm QFN at 70–100 A/phase\n• BOX oxide causes severe thermal runaway\n• Vertical FETs achieve lowest R_DS(on)·A"),
+        t0:19.2
+      }
+    ];
+
+    withA(E(t,2,3.5), () => {
+      arrow(642, 540, 676, 540, C.electron, 5, 16);
+      arrow(1242, 540, 1276, 540, C.electron, 5, 16);
+      const pts = [];
+      for (let i=0;i<6;i++){
+        const u = (t*0.4 + i/6) % 1;
+        pts.push([120 + u*1660, 272]);
+      }
+      dots(pts, C.electron, 5);
+    });
+
+    stages.forEach((st, idx) => {
+      const a = E(t, idx*0.7 + 1.5, idx*0.7 + 2.5);
+      const hi = E(t, st.t0, st.t0+0.8);
+      withA(a, () => {
+        card(st.x, 295, 560, 595, {stroke: hi>0.2 ? st.vcol : C.line, lw: hi>0.2 ? 3.5 : 2});
+        ctx.fillStyle = st.vcol; ctx.fillRect(st.x, 295, 560, 8);
+        txt(st.title, st.x+26, 348, {s:28, w:700, f:FD});
+        txt(st.rail, st.x+26, 388, {s:22, w:700, f:FM, c:C.electron});
+        txt(st.cur, st.x+26, 418, {s:21, w:700, f:FM, c:C.accent});
+        badge(st.x+26, 438, st.verdict, st.vcol, {s:19});
+
+        rr(st.x+26, 494, 508, 108, 12); ctx.fillStyle = C.panel2; ctx.fill();
+        txt(L("建議製程節點","Recommended nodes"), st.x+42, 522, {s:18, w:700, c:C.muted});
+        para(st.node, st.x+42, 552, 476, {s:19, lh:28, f:FM, w:600, c:C.fg});
+
+        para(st.bullets, st.x+26, 642, 508, {s:21, lh:38, c:hi>0.2 ? C.fg : C.muted});
+      });
+    });
+  }});
+
+/* 8. Foundry Node Map */
+SC.push({ zh:"晶圓代工節點地圖", en:"Foundry node map", dur:27,
+  cues:[
+    [0, "來看看全球主要純晶圓代工廠的 BCD-SOI 與 Bulk BCD 節點分布", "Here is the pure-play foundry landscape across BCD-on-SOI and Bulk/EPI BCD nodes"],
+    [5.5, "紫色氣泡是真正的 BCD-on-SOI：X-FAB 的 XT018 與 XT011、Tower TS18 SOI 與世界先進主攻 8 吋高壓隔離", "Purple bubbles are true BCD-on-SOI: X-FAB XT018/XT011, Tower TS18-SOI, and VIS lead 200 mm HV isolation"],
+    [13, "聯電更把 55 奈米 BCD 推進到 12 吋廠，同時提供 SOI 與 150 V Grade-0 EPI 選項", "UMC brings 55 nm BCD to 300 mm wafers, offering both Grade-1 SOI and 150 V Grade-0 EPI options"],
+    [19, "台積電與 Tower TPS65 則在 12 吋 Bulk/EPI BCD 稱霸；從 8 吋跨到 12 吋，單顆裸晶成本可省約 35 到 40%", "TSMC and Tower TPS65 lead 300 mm Bulk/EPI BCD; moving from 200 mm to 300 mm cuts unpackaged die cost by ~35–40%"]
+  ],
+  draw(t){
+    /* Left: 2D Plot */
+    const px = 90, py = 165, pw = 1170, ph = 720;
+    card(px, py, pw, ph);
+    txt(L("純晶圓代工節點分布：CMOS 節點 vs 最高耐壓","Pure-play foundry map: CMOS node vs max voltage"), px+28, py+46, {s:26, w:700, f:FD, c:C.accent});
+
+    // Legend (fits cleanly inside card right edge)
+    ctx.fillStyle = C.box; ctx.beginPath(); ctx.arc(px+765, py+38, 9, 0, 7); ctx.fill();
+    txt("BCD-on-SOI", px+782, py+44, {s:19, w:700, f:FM, c:C.dti});
+    ctx.fillStyle = C.electron; ctx.beginPath(); ctx.arc(px+938, py+38, 9, 0, 7); ctx.fill();
+    txt("Bulk / EPI BCD", px+955, py+44, {s:19, w:700, f:FM, c:C.electron});
+
+    // Axes
+    const ax0 = px+110, ay0 = py+635, ax1 = px+pw-55, ay1 = py+100;
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ax0, ay1); ctx.lineTo(ax0, ay0); ctx.lineTo(ax1, ay0); ctx.stroke();
+
+    // Grid X (nodes)
+    const xTicks = [[0.08,"180 nm"],[0.34,"130/110 nm"],[0.56,"90 nm"],[0.74,"65/55 nm"],[0.92,"40 nm"]];
+    xTicks.forEach(([u,lb]) => {
+      const x = lerp(ax0, ax1, u);
+      ctx.strokeStyle = rgba(C.line, 0.55); ctx.beginPath(); ctx.moveTo(x, ay1); ctx.lineTo(x, ay0); ctx.stroke();
+      txt(lb, x, ay0+34, {s:21, w:600, f:FM, c:C.muted, a:"center"});
+    });
+    txt(L("數位邏輯密度更高 →","Higher digital density →"), (ax0+ax1)/2, ay0+68, {s:20, w:600, c:C.muted, a:"center"});
+
+    // Grid Y (voltage bands)
+    const yTicks = [[0.14,"24 V"],[0.34,"48 V"],[0.54,"100 V"],[0.74,"200 V"],[0.92,"375 V"]];
+    yTicks.forEach(([v,lb]) => {
+      const y = lerp(ay0, ay1, v);
+      ctx.strokeStyle = rgba(C.line, 0.55); ctx.beginPath(); ctx.moveTo(ax0, y); ctx.lineTo(ax1, y); ctx.stroke();
+      txt(lb, ax0-16, y+6, {s:20, w:600, f:FM, c:C.muted, a:"right"});
+    });
+
+    /* Foundry nodes (non-overlapping label positions) */
+    const nodes = [
+      // SOI (purple)
+      { u:0.08, v:0.90, r:32, col:C.box, label:"X-FAB XT018", sub:"180nm · 200mm · G0", t0:5.5, dx:44, dy:-6, a:"left" },
+      { u:0.08, v:0.71, r:28, col:C.box, label:"Tower TS18-SOI", sub:"180nm · 200mm · 200V", t0:6.8, dx:40, dy:-6, a:"left" },
+      { u:0.26, v:0.56, r:25, col:C.box, label:"VIS 180/150 SOI", sub:"200mm Auto SOI", t0:8.0, dx:0, dy:48, a:"center" },
+      { u:0.38, v:0.78, r:30, col:C.box, label:"X-FAB XT011", sub:"110nm SOI · 200mm", t0:9.2, dx:42, dy:-6, a:"left" },
+      { u:0.75, v:0.52, r:34, col:C.box, label:"UMC 55nm SOI", sub:"300mm · Grade 1", t0:13.0, dx:0, dy:54, a:"center" },
+      // Bulk / EPI (blue)
+      { u:0.08, v:0.49, r:28, col:C.electron, label:"TSMC 180 Gen-2", sub:"100V (48V AI/EV)", t0:19.0, dx:0, dy:50, a:"center" },
+      { u:0.56, v:0.38, r:26, col:C.electron, label:"TSMC 90 BCD", sub:"300mm Server", t0:19.8, dx:0, dy:48, a:"center" },
+      { u:0.75, v:0.74, r:26, col:C.electron, label:"UMC 55nm EPI", sub:"300mm · 150V G0", t0:14.2, dx:0, dy:-58, a:"center" },
+      { u:0.68, v:0.15, r:28, col:C.electron, label:"Tower TPS65", sub:"65nm 300mm <24V", t0:20.6, dx:0, dy:48, a:"center" },
+      { u:0.91, v:0.32, r:32, col:C.electron, label:"TSMC 40 BCD", sub:"300mm · 28→45V", t0:21.4, dx:0, dy:-62, a:"center" }
+    ];
+
+    nodes.forEach(n => {
+      const a = E(t, n.t0, n.t0+0.9);
+      withA(a, () => {
+        const x = lerp(ax0, ax1, n.u), y = lerp(ay0, ay1, n.v);
+        const rr0 = n.r * (0.4 + 0.6*a);
+        ctx.beginPath(); ctx.arc(x, y, rr0, 0, 7);
+        ctx.fillStyle = rgba(n.col, 0.25); ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = n.col; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fillStyle = n.col; ctx.fill();
+        const lx = x + (n.dx || 0), ly = y + (n.dy || 0), align = n.a || "center";
+        txt(n.label, lx, ly, {s:19, w:700, f:FM, c:C.fg, a:align});
+        txt(n.sub, lx, ly+22, {s:16, w:500, c:C.muted, a:align});
+      });
+    });
+
+    /* Right: 200mm vs 300mm Economics Card */
+    const ex = 1300, ey = 165, ew = 540, eh = 720;
+    card(ex, ey, ew, eh);
+    txt(L("8 吋 vs 12 吋晶圓經濟學","200 mm vs 300 mm economics"), ex+28, ey+52, {s:28, w:700, f:FD, c:C.accent});
+
+    // Wafer circles visual
+    withA(E(t, 19.2, 20.5), () => {
+      // 200mm wafer
+      ctx.beginPath(); ctx.arc(ex+145, ey+210, 62, 0, 7);
+      ctx.fillStyle = rgba(C.box, 0.25); ctx.fill(); ctx.strokeStyle = C.box; ctx.lineWidth = 3; ctx.stroke();
+      txt("200 mm", ex+145, ey+205, {s:22, w:700, f:FM, a:"center"});
+      txt("1.0× dies", ex+145, ey+234, {s:18, c:C.muted, a:"center"});
+
+      arrow(ex+220, ey+210, ex+275, ey+210, C.accent, 4, 14);
+
+      // 300mm wafer
+      ctx.beginPath(); ctx.arc(ex+385, ey+210, 93, 0, 7);
+      ctx.fillStyle = rgba(C.electron, 0.25); ctx.fill(); ctx.strokeStyle = C.electron; ctx.lineWidth = 3; ctx.stroke();
+      txt("300 mm", ex+385, ey+202, {s:24, w:700, f:FM, a:"center"});
+      txt("≈ 2.3× dies", ex+385, ey+234, {s:20, w:700, c:C.channel, a:"center"});
+
+      rr(ex+28, ey+340, ew-56, 130, 14); ctx.fillStyle = C.panel2; ctx.fill();
+      txt(L("裸晶單位成本降幅","Unpackaged die cost drop"), ex+50, ey+382, {s:22, w:600, c:C.muted});
+      txt("−35% ~ −40%", ex+50, ey+442, {s:46, w:700, f:FM, c:C.channel});
+
+      para(L("• 多數高壓 BCD-SOI 仍在 8 吋廠，晶圓溢價較高\n• 只有在 DTI 隔離、ASIL-D 或 48–100 V+ 浮接能省下外部元件時，SOI 才最划算\n• 大量出貨的低壓 PMIC 優先選 12 吋 40–65 nm BCD",
+             "• Most HV BCD-SOI runs on 200 mm fabs with wafer premium\n• SOI pays off when DTI isolation, ASIL-D, or 48–100 V+ floating saves BOM\n• High-volume low-voltage PMICs favour 300 mm 40–65 nm BCD"), ex+28, ey+510, ew-56, {s:21, lh:34});
+    });
+  }});
+
+/* 9. 30-second Selection Guide */
+SC.push({ zh:"30 秒選型指南", en:"30-sec selection guide", dur:20,
+  cues:[
+    [0, "幫你整理成四條 30 秒選型口訣，沒有完整規格也能快速判斷", "Four quick rules to pick your node in 30 seconds, even before specs are locked"],
+    [5, "第一：輸入 48 V 以上、需要浮接開關或高 dV/dt，優先選 180 或 110 奈米 BCD-on-SOI", "Rule 1: 48 V+ input, floating switches, or high dV/dt → start with 180 nm or 110 nm BCD-on-SOI"],
+    [10, "第二：車用 ASIL-D 安全隔離或 175 °C Grade 0，選 BCD-SOI 或 55 奈米 Grade-0 EPI", "Rule 2: Automotive ASIL-D isolation or 175 °C Grade 0 → pick BCD-SOI or 55 nm Grade-0 EPI"],
+    [14.5, "第三與第四：單相超過 30 安培避開 SOI 改用 Bulk + 垂直 FET；數位閘數多且量大就上 12 吋 40 到 55 奈米", "Rules 3 & 4: >30 A/phase → skip SOI for Bulk + vertical FETs; heavy digital & volume → 300 mm 40–55 nm BCD"]
+  ],
+  draw(t){
+    const cards = [
+      [L("① ≥ 48 V 浮接 / 高 dV/dt","① ≥ 48 V floating / high dV/dt"),
+       L("48 V AI 伺服器切換電容 IBC、100 V GaN 閘極驅動、eFuse。\n→ 優先選 180 nm / 110 nm BCD-on-SOI（XT018 / TS18-SOI）。",
+         "48 V AI switched-cap IBC, 100 V GaN gate drivers, hot-swap eFuse.\n→ Pick 180 nm / 110 nm BCD-on-SOI (XT018 / TS18-SOI)."),
+       C.box, 4.5],
+      [L("② 車用 ASIL-D / 175 °C","② ADAS ASIL-D / 175 °C"),
+       L("12 V / 48 V 車用主 PMIC、安全 SBC、雷達/鏡頭低雜訊供電。\n→ 選 BCD-SOI（DTI 隔離）或 55 nm Grade-0 EPI BCD。",
+         "12 V / 48 V primary PMIC, safety SBC, low-noise radar/camera rails.\n→ Pick BCD-SOI (DTI) or 55 nm Grade-0 EPI BCD."),
+       C.channel, 9.5],
+      [L("③ 低壓大電流 (> 30 A/相)","③ High current (> 30 A/phase)"),
+       L("ADAS SoC 核心與 AI GPU 百安培 VRM / DrMOS。\n→ 避開 SOI 隔熱牆！用 40–65 nm Bulk BCD + 垂直溝槽 FET。",
+         "ADAS SoC core and 70–100 A/phase AI GPU VRM / DrMOS.\n→ Skip SOI! Use 40–65 nm Bulk BCD + vertical Trench FETs."),
+       C.hole, 14.0],
+      [L("④ 高數位密度與 12 吋成本","④ Heavy digital & 300 mm cost"),
+       L("數位閘 > 20 萬（PMBus / CAN / NVM）、年量數百萬顆以上。\n→ 選 300 mm 55 nm（SOI/Bulk）或 40 nm BCD（TSMC / UMC）。",
+         ">200k digital gates (PMBus / CAN / NVM) at multi-million volume.\n→ Pick 300 mm 55 nm (SOI/Bulk) or 40 nm BCD (TSMC / UMC)."),
+       C.accent, 15.8]
+    ];
+    cards.forEach((c, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const w = 850, h = 320, x = 90 + col * 890, y = 175 + row * 360;
+      const a = E(t, c[3], c[3]+0.9);
+      withA(a, () => {
+        const yy = y + (1-a)*28;
+        card(x, yy, w, h, {stroke: c[2], lw: 2.5});
+        ctx.fillStyle = c[2]; ctx.fillRect(x, yy, 10, h);
+        txt(c[0], x+36, yy+64, {s:34, w:700, f:FD, c:c[2]});
+        para(c[1], x+36, yy+124, w-70, {s:25, lh:42});
+      });
+    });
+  }});
+
+/* 10. Summary & Sources */
+const SOURCES = () => [
+  ["X-FAB", L("XT018 (180 nm) 與 XT011 (110 nm) 車用 BCD-on-SOI 技術平台","XT018 (180 nm) & XT011 (110 nm) automotive BCD-on-SOI platforms")],
+  ["UMC", L("55 nm BCD 平台（2025 發表，含 SOI、150 V Grade-0 EPI、UTM、RRAM）","55 nm BCD platform (2025: Grade-1 SOI, 150 V Grade-0 EPI, UTM, RRAM)")],
+  ["TSMC", L("0.18 µm 100 V Gen-2、90 nm、40 nm Gen-2 與 22 nm BCD 路線圖","0.18 µm 100 V Gen-2, 90 nm, 40 nm Gen-2 & 22 nm BCD roadmap")],
+  ["Tower Semi", L("TS18 (180 nm BCD / 200 V SOI) 與 TPS65 (300 mm 65 nm BCD)","TS18 (180 nm BCD / 200 V SOI) & TPS65 (300 mm 65 nm BCD)")],
+  ["VIS", L("世界先進 0.18 / 0.15 µm 車用 BCD 與 SOI 代工平台","Vanguard 0.18 / 0.15 µm automotive BCD & SOI platforms")],
+  [L("標準","Standards"), L("AEC-Q100 Grade 0/1、ISO 26262 ASIL-D、CISPR 25 車用規範","AEC-Q100 Grade 0/1, ISO 26262 ASIL-D, CISPR 25 automotive specs")]
+];
+SC.push({ zh:"總結與資料來源", en:"Summary & sources", dur:15,
+  cues:[
+    [0, "總結：BCD-on-SOI 是高壓隔離、車用 ASIL-D 與 48 V 資料中心前端的利器，而低壓百安培核心供電仍屬塊材 BCD 與垂直 FET 的主場", "Summary: BCD-on-SOI excels at HV isolation, ADAS ASIL-D, and 48 V data-center front ends, while 100 A core rails stay on bulk BCD + vertical FETs"],
+    [8.5, "資料來源包括各大晶圓代工廠公開技術文件與車用規範，謝謝觀看", "Sources: public foundry technology disclosures and automotive standards. Thanks for watching"]
+  ],
+  draw(t){
+    const x0 = 140, y0 = 190, rh = 76;
+    const src = SOURCES();
+    src.forEach((s, i) => withA(E(t, 0.3+i*0.35, 0.9+i*0.35), () => {
+      const y = y0 + i*rh;
+      txt(s[0], x0, y, {s:28, w:700, f:FD, c:C.accent, b:"middle"});
+      txt(s[1], x0+240, y, {s:25, c:C.fg, b:"middle"});
+      if (i < src.length-1){ ctx.fillStyle = C.line; ctx.fillRect(x0, y+rh/2, W-2*x0, 1.5); }
+    }));
+    withA(E(t,3.5,4.5), () => txt(L("＊製程電壓與成本比例為公開規格整理，僅供教學與架構選型參考。","* Voltages and cost deltas are public industry figures for educational & architectural reference."), x0, y0 + src.length*rh + 8, {s:20, c:C.muted, b:"middle"}));
+    withA(E(t,8.5,9.5), () => {
+      txt(L("高壓隔離用 SOI · 大電流核心用 Bulk + 垂直 FET","SOI for HV isolation · Bulk + vertical FETs for high current"), W/2, 790, {s:42, w:700, f:FD, c:C.accent, a:"center"});
+      txt(L("謝謝觀看 · Masa TU · 2026 · MIT project","Thanks for watching · Masa TU · 2026 · MIT project"), W/2, 855, {s:28, c:C.muted, a:"center"});
+    });
+  }});
+
+/* ================= timeline ================= */
+let starts = [], TOTAL = 0;
+function layout(){ starts = []; TOTAL = 0; SC.forEach(s => { starts.push(TOTAL); TOTAL += s.dur; }); }
+layout();
+let T = 0, playing = false, speed = 1, cc = true;
+function sceneAt(tt){ let i = 0; for (let k=0;k<SC.length;k++) if (tt >= starts[k]) i = k; return i; }
+
+function background(){
+  ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = rgba(C.muted.length===7?C.muted:"#8693a6", C.dark ? .08 : .12);
+  for (let x=40; x<W; x+=48) for (let y=40; y<H; y+=48) ctx.fillRect(x, y, 2, 2);
+}
+function header(i, t){
+  const s = SC[i];
+  const n = String(i+1).padStart(2,"0");
+  pill(60, 46, n + " / " + SC.length, {s:22});
+  txt(L(s.zh, s.en), 60 + tw(n + " / " + SC.length, 22, 700, FM) + 50, 76, {s:44, w:700, f:FD, b:"middle"});
+  txt("CMOS SOI · PMIC", W-60, 76, {s:24, w:500, f:FM, c:C.muted, a:"right", b:"middle"});
+}
+function subtitle(i, t){
+  if (!cc) return;
+  const cues = SC[i].cues; let c = null;
+  for (const q of cues) if (t >= q[0]) c = q;
+  if (!c) return;
+  const s = L(c[1], c[2]), a = E(t, c[0], c[0]+0.35);
+  const lines = wrap(s, 1560, 34, 500);
+  const lh = 48, h = lines.length*lh + 28;
+  let w = 0; lines.forEach(ln => w = Math.max(w, tw(ln, 34, 500)));
+  withA(a, () => {
+    rr(W/2 - w/2 - 30, H - 40 - h, w + 60, h, 14); ctx.fillStyle = "rgba(8,12,18,.80)"; ctx.fill();
+    lines.forEach((ln, k) => txt(ln, W/2, H - 40 - h + 14 + lh/2 + k*lh + 2, {s:34, w:500, c:"#f4f7fb", a:"center", b:"middle"}));
+  });
+}
+function render(){
+  const i = sceneAt(T), t = T - starts[i], s = SC[i];
+  background();
+  ctx.save(); s.draw(t); ctx.restore();
+  header(i, t);
+  const fin = Math.max(1 - cl(t/0.45), cl((t - (s.dur - 0.35))/0.35));
+  if (fin > 0){ ctx.fillStyle = rgba(C.bg, fin); ctx.fillRect(0, 0, W, H); }
+  subtitle(i, t);
+  ctx.fillStyle = C.accent; ctx.fillRect(0, H-5, W*(T/TOTAL), 5);
+}
+
+/* ================= UI ================= */
+const $ = id => document.getElementById(id);
+const seek = $("seek"), playBtn = $("play"), big = $("bigplay"), timeEl = $("time"), chap = $("chapters");
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+function buildChapters(){
+  chap.innerHTML = "";
+  SC.forEach((s, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.textContent = String(i+1).padStart(2,"0") + " " + L(s.zh, s.en);
+    b.addEventListener("click", () => { T = starts[i] + 0.01; resetNarration(); sync(); narrate(); });
+    chap.appendChild(b);
+  });
+  const m = $("marks"); m.innerHTML = "";
+  starts.slice(1).forEach(st => { const i = document.createElement("i"); i.style.left = (st/TOTAL*100) + "%"; m.appendChild(i); });
+}
+function uiText(){
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.title = L("CMOS SOI · BCD-SOI PMIC 動畫影片 — 車用 ADAS 與 AI 資料中心", "CMOS SOI · BCD-SOI PMIC animated explainer — ADAS & AI data center");
+  $("h-title").firstChild.nodeValue = "CMOS SOI · BCD-SOI PMIC";
+  $("h-sub").textContent = L("絕緣層上覆矽 · 車用 ADAS · AI 資料中心 · 晶圓代工節點", "Silicon-on-Insulator · ADAS automotive · AI data center · foundry nodes");
+  $("lang-lab").textContent = lang === "zh" ? "EN" : "中文";
+  $("lang").setAttribute("aria-label", L("Switch to English", "切換為中文"));
+  $("theme").setAttribute("aria-label", L("切換色彩主題", "Switch colour theme"));
+  $("rec-lab").textContent = recorder ? L("停止錄製", "Stop recording") : L("錄製 WebM", "Record WebM");
+  $("fs").setAttribute("aria-label", L("全螢幕", "Full screen"));
+  $("cc").setAttribute("aria-label", L("字幕", "Subtitles"));
+  $("narr-lab").textContent = L("旁白", "Voice");
+  $("dl").innerHTML = L('同系列動畫：<a href="index.html">5nm · 3nm · 2nm 電晶體結構動畫</a> · <a href="https://sinliongtoo.github.io/mosfet-carrier-flow/">MOSFET Carrier Flow</a>',
+                        'Same series: <a href="index.html">5 nm · 3 nm · 2 nm transistors</a> · <a href="https://sinliongtoo.github.io/mosfet-carrier-flow/">MOSFET Carrier Flow</a>');
+  $("narr").title = L("中文/英文語音旁白（跟隨語言切換）", "Chinese / English voice narration (follows the language button)");
+  $("hint-x").setAttribute("aria-label", L("關閉", "Close"));
+  $("credit").textContent = L("資料來源：X-FAB、UMC、TSMC、Tower Semiconductor、VIS 公開技術文件與 AEC-Q100 / ISO 26262 規範 · 2026 · MIT project",
+                              "Sources: X-FAB, UMC, TSMC, Tower Semiconductor, VIS public disclosures & AEC-Q100 / ISO 26262 specs · 2026 · MIT project");
+  $("note").textContent = L("🔊 旁白：用瀏覽器內建語音朗讀字幕，語言跟著中文/EN 切換，旁白念完才進下一句 · 空白鍵播放/暫停 · ← → 跳 5 秒 · 點章節跳轉 · 「錄製 WebM」會從頭播一次並下載影片檔",
+                            "Space play/pause · ← → skip 5 s · click a chapter to jump · “Record WebM” plays once from the start and downloads a silent video · 🔊 Voice reads captions with built-in speech");
+  buildChapters(); sync();
+}
+function sync(){
+  T = cl(T, 0, TOTAL);
+  seek.value = Math.round(T/TOTAL*10000);
+  timeEl.textContent = fmt(T) + " / " + fmt(TOTAL);
+  playBtn.textContent = playing ? "❚❚" : "▶";
+  playBtn.setAttribute("aria-label", playing ? L("暫停","Pause") : L("播放","Play"));
+  big.hidden = playing || recorder != null;
+  const i = sceneAt(T);
+  [...chap.children].forEach((b,k) => b.classList.toggle("on", k === i));
+  render();
+}
+
+/* ================= narration (Web Speech API) ================= */
+const synth = window.speechSynthesis || null;
+const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley)\b/i;
+let voices = [];
+function loadVoices(){ if (synth) voices = synth.getVoices().filter(v => !NOVELTY.test(v.name)); }
+if (synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
+function pickVoice(){
+  const want = lang === "zh" ? [/^zh[-_]TW/i, /^zh[-_]Hant/i, /^cmn[-_]TW/i, /^zh[-_]HK/i, /^zh/i] : [/^en[-_]US/i, /^en[-_]GB/i, /^en/i];
+  for (const re of want){
+    const pool = voices.filter(v => re.test(v.lang));
+    if (!pool.length) continue;
+    const local = pool.filter(v => v.localService !== false), use = local.length ? local : pool;
+    return use.find(v => v.default) || use[0];
+  }
+  return null;
+}
+function speechText(s){
+  if (lang === "zh"){
+    return s.replace(/(\d)\s*–\s*(\d)/g, "$1到$2").replace(/−\s*/g, "負").replace(/[~≈]\s*/g, "約")
+      .replace(/(\d)\s*nm/g, "$1奈米").replace(/\bnm\b/g, "奈米").replace(/(\d)\s*V/g, "$1伏特")
+      .replace(/dV\/dt/g, "D V over D T").replace(/R_DS\(on\)/g, "導通電阻").replace(/「|」|“|”/g, "");
+  }
+  return s.replace(/(\d)\s*–\s*(\d)/g, "$1 to $2").replace(/−\s*/g, "minus ").replace(/[~≈]\s*/g, "about ")
+    .replace(/(\d)\s*nm\b/g, "$1 nanometers").replace(/\bnm\b/g, "nanometers")
+    .replace(/dV\/dt/g, "d v by d t").replace(/R_DS\(on\)/g, "R D S on").replace(/SiO₂/g, "silicon dioxide");
+}
+let narr = false, nSpeaking = false, spokenKey = null, playToken = 0, speechOk = false;
+function stopSpeech(){ playToken++; nSpeaking = false; if (synth && (synth.speaking || synth.pending)) synth.cancel(); }
+function speak(text){
+  if (!synth){ showHint(); return; }
+  const my = ++playToken;
+  const u = new SpeechSynthesisUtterance(speechText(text));
+  u.lang = lang === "zh" ? "zh-TW" : "en-US";
+  const v = pickVoice(); if (v) u.voice = v;
+  u.rate = cl(speed, 0.6, 1.8);
+  let started = false;
+  const done = () => { if (my === playToken) nSpeaking = false; };
+  u.onstart = () => { started = speechOk = true; };
+  u.onend = u.onerror = done;
+  nSpeaking = true;
+  setTimeout(done, 3000 + u.text.length * (lang === "zh" ? 320 : 110) / u.rate);
+  setTimeout(() => { if (!started && !speechOk && my === playToken) showHint(); }, 2500);
+  if (synth.paused) synth.resume();
+  synth.speak(u);
+}
+function cueIndex(i, t){ let ci = -1; SC[i].cues.forEach((q,k) => { if (t >= q[0]) ci = k; }); return ci; }
+function narrActive(){ return narr && !recorder; }
+function narrate(){
+  if (!narrActive() || !playing) return;
+  const i = sceneAt(T), t = T - starts[i], ci = cueIndex(i, t);
+  if (ci < 0) return;
+  const key = i + ":" + ci + ":" + lang;
+  if (key === spokenKey) return;
+  spokenKey = key;
+  const q = SC[i].cues[ci];
+  speak(L(q[1], q[2]));
+}
+function holdLimit(){
+  const i = sceneAt(T), t = T - starts[i], cues = SC[i].cues;
+  let b = SC[i].dur - 0.45;
+  for (const q of cues) if (q[0] > t + 1e-6){ b = Math.min(b, q[0]); break; }
+  return starts[i] + b - 0.001;
+}
+function resetNarration(){ stopSpeech(); spokenKey = null; }
+let hintShown = false;
+function showHint(){
+  if (hintShown) return; hintShown = true;
+  const ua = navigator.userAgent, items = [];
+  if (/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/.test(ua)) items.push(L("你正在 App 內建瀏覽器中：請按 ⋯ →「用瀏覽器開啟」", "You are in an in-app browser: tap ⋯ → “Open in browser”"));
+  if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) items.push(L("iPhone 請關閉側邊的靜音開關", "iPhone: turn off the silent switch"));
+  items.push(L("把媒體音量調大", "Turn up the media volume"));
+  items.push(L("建議用 Chrome / Edge（電腦、Android）或 Safari（iPhone）", "Use Chrome / Edge (desktop, Android) or Safari (iPhone)"));
+  const h = $("hint");
+  h.querySelector("b").textContent = L("聽不到旁白？", "Can't hear the narration?");
+  const ul = h.querySelector("ul"); ul.innerHTML = "";
+  items.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  h.hidden = false;
+}
+function setPlay(p){
+  if (p && T >= TOTAL - 0.01) T = 0;
+  playing = p; last = performance.now();
+  if (!p) resetNarration();
+  sync();
+  if (p) narrate();
+}
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.1, (now - last)/1000); last = now;
+  if (playing){
+    let nt = T + dt*speed;
+    if (narrActive() && nSpeaking) nt = Math.min(nt, Math.max(T, holdLimit()));
+    T = nt;
+    if (T >= TOTAL){ T = TOTAL; playing = false; if (recorder) stopRec(); }
+    sync(); narrate();
+  }
+  requestAnimationFrame(loop);
+}
+playBtn.addEventListener("click", () => setPlay(!playing));
+big.addEventListener("click", () => setPlay(true));
+cv.addEventListener("click", () => { if (!recorder) setPlay(!playing); });
+seek.addEventListener("input", () => { T = seek.value/10000*TOTAL; resetNarration(); sync(); });
+$("speed").addEventListener("change", e => { speed = +e.target.value; });
+$("cc").addEventListener("click", e => { cc = !cc; e.currentTarget.setAttribute("aria-pressed", cc); render(); });
+$("fs").addEventListener("click", () => { const p = $("player"); if (document.fullscreenElement) document.exitFullscreen(); else p.requestFullscreen?.(); });
+$("lang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; try { localStorage.setItem("lang", lang); } catch(e){} resetNarration(); uiText(); narrate(); });
+$("narr").addEventListener("click", e => {
+  narr = !narr; e.currentTarget.setAttribute("aria-pressed", narr);
+  try { localStorage.setItem("narr", narr ? "1" : "0"); } catch(err){}
+  resetNarration();
+  if (narr){
+    if (playing) narrate();
+    else if (synth){ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); }
+  }
+});
+$("hint-x").addEventListener("click", () => { $("hint").hidden = true; });
+$("theme").addEventListener("click", () => {
+  const dark = C.dark; const next = dark ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch(e){}
+  readColors(); render();
+});
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { readColors(); render(); });
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if (e.target.tagName === "SELECT") return;
+  if (e.code === "Space"){ e.preventDefault(); if (!recorder) setPlay(!playing); }
+  else if (e.code === "ArrowRight" && e.target !== seek){ T += 5; sync(); }
+  else if (e.code === "ArrowLeft" && e.target !== seek){ T -= 5; sync(); }
+});
+
+/* recording */
+let recorder = null, chunks = [];
+function stopRec(){ if (recorder && recorder.state !== "inactive") recorder.stop(); }
+$("rec").addEventListener("click", () => {
+  if (recorder){ playing = false; stopRec(); return; }
+  if (!window.MediaRecorder || !cv.captureStream){ alert(L("這個瀏覽器不支援錄製，請改用 Chrome 或 Edge。","This browser can't record; please use Chrome or Edge.")); return; }
+  const types = ["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
+  const stream = cv.captureStream(30);
+  chunks = [];
+  recorder = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:8e6} : {});
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, {type:"video/webm"}), url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "bcd-soi-pmic.webm"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    recorder = null; $("rec").classList.remove("rec-on"); uiText();
+  };
+  speed = 1; $("speed").value = "1"; T = 0;
+  recorder.start(1000); $("rec").classList.add("rec-on"); uiText();
+  setPlay(true);
+});
+
+/* test & make_mp4 hook */
+window.__video = {
+  seek(tt){ T = tt; sync(); },
+  total: () => TOTAL,
+  starts: () => starts.slice(),
+  setLang(l){ lang = l; uiText(); },
+  meta(){ return SC.map((s,i) => ({start:starts[i], dur:s.dur, cues:s.cues.map(q => ({t:q[0], say:speechText(L(q[1], q[2]))}))})); },
+  frame(tt){ T = tt; render(); return cv.toDataURL("image/jpeg", 0.93); },
+  spoken(){ return SC.flatMap(s => s.cues.map(q => speechText(L(q[1], q[2])))); }
+};
+
+readColors(); uiText(); requestAnimationFrame(loop);
+if (document.fonts) document.fonts.ready.then(() => render());
+})();
+</script>
+</body>
+</html>

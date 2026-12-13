@@ -5,8 +5,9 @@ structure, key numbers, process flow, and how they differ from the planar MOSFET
 
 **Live:** https://sinliongtoo.github.io/transistor-5nm-3nm-2nm/
 
-## Page
-- 13 chapters, about 4:58, drawn live on a 1920×1080 canvas with burned-in subtitles
+## Pages
+- `index.html` — 5 nm / 3 nm / 2 nm transistors (13 chapters, ~4:58, drawn live on a 1920×1080 canvas with burned-in subtitles)
+- `bcd-soi-pmic.html` — CMOS SOI / BCD-on-SOI PMIC for ADAS cars & AI data centers (10 chapters, ~3:38, covering BOX + DTI isolation, self-heating trade-offs, BCD-SOI process flow, ADAS & 48 V AI data-center power trees, and foundry nodes)
 - Chinese / English, dark / light theme, chapter jump, 0.5×–2× speed, full screen
 - 🔊 Voice: reads the captions with the browser's built-in speech and waits for each line to finish
 - ⏺ Record WebM: plays once and downloads a (silent) video file
