@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f15'/%3E%3Cpath d='M7 6 L25 16 L7 26 Z' fill='none' stroke='%23f2b434' stroke-width='3' stroke-linejoin='round'/%3E%3Crect x='4' y='22' width='24' height='3' fill='%232dd4bf'/%3E%3C/svg%3E">
+<meta name="description" content="動畫影片：射頻功率放大器的兩大主力電晶體 Si LDMOS 與 GaN HEMT 的結構、物理、製程、Doherty 架構與應用頻段。中英雙語字幕與旁白。">
+<title>LDMOS vs GaN · 射頻功率放大器電晶體動畫影片</title>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Same palette and type as index.html, plus layer colours for LDMOS and GaN-on-SiC HEMTs. All colours are hex so the canvas can mix them. */
+:root{
+  --bg:#0b0f15; --panel:#121821; --panel2:#18202b; --line:#253041; --fg:#e7edf5; --muted:#8693a6;
+  --accent:#f2b434; --accent-ink:#1a1305;
+  --electron:#4da3ff; --hole:#ff7a6b; --channel:#2dd4bf; --oxide:#8b7bf0; --metal:#c3ccd8;
+  --sub:#1f2a3a; --fin:#5b7ea8; --sti:#3a4658; --poly:#c48a4f; --sige:#e07ad0; --spacer:#7f8a9c;
+  --epin:#2f6fb8; --epip:#c65a4e; --deplete:#7c8aa3; --edge:#00000066; --ild:#4a5568;
+  --sic:#39424f; --aln:#8a96a6; --gan:#4b6c92; --algan:#b06fb0; --sin:#3d9a7c; --gold:#d6a93a;
+  --f-display:"Bricolage Grotesque","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,"Microsoft JhengHei",monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#f0f3f7; --line:#d5dce6; --fg:#121a24; --muted:#586577;
+  --accent:#b77a0b; --accent-ink:#ffffff;
+  --electron:#1d6fd6; --hole:#d8453a; --channel:#0d9a87; --oxide:#6650d0; --metal:#9aa6b6;
+  --sub:#d9e0ea; --fin:#7fa3cc; --sti:#bcc6d4; --poly:#d29a5e; --sige:#d35fc0; --spacer:#9aa4b3;
+  --epin:#5f9be0; --epip:#e0857a; --deplete:#8a97ad; --edge:#00000040; --ild:#c9d1dc;
+  --sic:#c7ced9; --aln:#7c8899; --gan:#94b2d4; --algan:#d49bd0; --sin:#80caa9; --gold:#c8961e;
+  color-scheme:light;
+}}
+:root[data-theme="light"]{
+  --bg:#f3f5f8; --panel:#ffffff; --panel2:#f0f3f7; --line:#d5dce6; --fg:#121a24; --muted:#586577;
+  --accent:#b77a0b; --accent-ink:#ffffff;
+  --electron:#1d6fd6; --hole:#d8453a; --channel:#0d9a87; --oxide:#6650d0; --metal:#9aa6b6;
+  --sub:#d9e0ea; --fin:#7fa3cc; --sti:#bcc6d4; --poly:#d29a5e; --sige:#d35fc0; --spacer:#9aa4b3;
+  --epin:#5f9be0; --epip:#e0857a; --deplete:#8a97ad; --edge:#00000040; --ild:#c9d1dc;
+  --sic:#c7ced9; --aln:#7c8899; --gan:#94b2d4; --algan:#d49bd0; --sin:#80caa9; --gold:#c8961e;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;transition:background .25s,color .25s}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.brandbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brandbar h1{font-family:var(--f-display);font-weight:700;font-size:1.35rem;margin:0;letter-spacing:-.01em;min-width:0}
+.brandbar h1 small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.75rem;color:var(--muted);letter-spacing:.02em}
+.hdr-icons{display:flex;gap:8px;flex:none}
+.iconbtn{font:600 .85rem var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.iconbtn:hover{border-color:var(--accent)}
+.iconbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.player{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.player canvas{width:100%;height:100%;display:block;cursor:pointer}
+.player:fullscreen{border-radius:0;border:0;background:#000;display:grid;place-items:center}
+.player:fullscreen canvas{width:auto;height:auto;max-width:100vw;max-height:100vh;aspect-ratio:16/9}
+.bigplay{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:44px;cursor:pointer;box-shadow:0 10px 40px #0007;display:grid;place-items:center;padding-left:8px}
+.bigplay[hidden]{display:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.controls .play{min-width:48px;justify-content:center;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.time{font:500 .85rem var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scrub{position:relative;flex:1 1 260px;min-width:200px;height:28px;display:flex;align-items:center}
+.scrub input{width:100%;accent-color:var(--accent);margin:0;position:relative;z-index:2;background:transparent}
+.marks{position:absolute;left:0;right:0;top:50%;height:14px;transform:translateY(-50%);pointer-events:none;z-index:1}
+.marks i{position:absolute;top:0;width:2px;height:14px;background:var(--muted);opacity:.55}
+select{font:600 .85rem var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stepper{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.stepper button{font:500 .8rem var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.stepper button.on{border-color:var(--accent);color:var(--accent)}
+.note{color:var(--muted);font-size:.82rem;margin:0;text-align:center}
+.hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:200;width:min(440px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:14px 44px 14px 16px;box-shadow:0 10px 40px #0006;font-size:.9rem}
+.hint ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.hint button{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:4px 8px}
+.note a{color:var(--accent)}
+.rec-on{border-color:var(--hole)!important;color:var(--hole)!important}
+@media (max-width:560px){.brandbar h1{font-size:1.1rem}.iconbtn{padding:8px 9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brandbar">
+    <h1 id="h-title">LDMOS vs GaN<small id="h-sub">射頻功率放大器電晶體 · 結構 · 物理 · 製程 · 應用</small></h1>
+    <div class="hdr-icons">
+      <button class="iconbtn" id="lang" type="button"><span id="lang-lab">EN</span></button>
+      <button class="iconbtn" id="theme" type="button" aria-label="切換色彩主題">◐</button>
+    </div>
+  </header>
+
+  <div class="player" id="player">
+    <canvas id="cv" width="1920" height="1080" aria-label="動畫影片：LDMOS 與 GaN 射頻功率電晶體"></canvas>
+    <button class="bigplay" id="bigplay" type="button" aria-label="播放">▶</button>
+  </div>
+
+  <div class="controls">
+    <button class="iconbtn play" id="play" type="button" aria-label="播放">▶</button>
+    <span class="time" id="time">0:00 / 0:00</span>
+    <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="seek" min="0" max="10000" step="1" value="0" aria-label="進度"></div>
+    <select id="speed" aria-label="速度"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button class="iconbtn" id="narr" type="button" aria-pressed="false">🔊 <span id="narr-lab">旁白</span></button>
+    <button class="iconbtn" id="cc" type="button" aria-pressed="true">CC</button>
+    <button class="iconbtn" id="fs" type="button">⛶</button>
+    <button class="iconbtn" id="rec" type="button">⏺ <span id="rec-lab">錄製 WebM</span></button>
+  </div>
+
+  <nav class="stepper" id="chapters" aria-label="章節"></nav>
+  <p class="note" id="dl"></p>
+  <p class="note" id="note"></p>
+  <p class="note" id="credit"></p>
+  <div class="hint" id="hint" role="status" hidden><b></b><ul></ul><button id="hint-x" type="button">✕</button></div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const W = 1920, H = 1080;
+
+/* ---------- language ---------- */
+let lang = "zh";
+try { lang = localStorage.getItem("lang") || "zh"; } catch (e) {}
+if (lang !== "zh" && lang !== "en") lang = "zh";
+const L = (zh, en) => lang === "zh" ? zh : en;
+
+/* ---------- colours ---------- */
+const C = {};
+const KEYS = ["bg","panel","panel2","line","fg","muted","accent","accent-ink","electron","hole","channel","oxide","metal","sub","fin","sti","poly","sige","spacer","epin","epip","deplete","edge","ild","sic","aln","gan","algan","sin","gold"];
+function readColors(){
+  const cs = getComputedStyle(document.documentElement);
+  KEYS.forEach(k => C[k.replace("-","_")] = cs.getPropertyValue("--" + k).trim());
+  C.dark = lum(C.bg) < 0.5;
+}
+function hex(c){ c = c.replace("#",""); if (c.length === 3) c = c.split("").map(x=>x+x).join(""); return [0,2,4].map(i=>parseInt(c.substr(i,2),16)); }
+function lum(c){ const [r,g,b] = hex(c); return (0.299*r+0.587*g+0.114*b)/255; }
+function mix(a, b, k){ const A = hex(a), B = hex(b); return "rgb(" + A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(",") + ")"; }
+function rgba(c, a){ const [r,g,b] = hex(c); return `rgba(${r},${g},${b},${a})`; }
+
+/* ---------- math ---------- */
+const cl = (x,a=0,b=1) => Math.max(a, Math.min(b, x));
+const ease = x => x<=0 ? 0 : x>=1 ? 1 : x*x*(3-2*x);
+const sg = (t,a,b) => cl((t-a)/(b-a));
+const E = (t,a,b) => ease(sg(t,a,b));
+const lerp = (a,b,k) => a + (b-a)*k;
+const bump = (t,a,b,c,d) => E(t,a,b) * (1 - E(t,c,d));
+
+/* ---------- 2D drawing ---------- */
+const FB = getComputedStyle(document.documentElement).getPropertyValue("--f-body");
+const FD = getComputedStyle(document.documentElement).getPropertyValue("--f-display");
+const FM = getComputedStyle(document.documentElement).getPropertyValue("--f-mono");
+function fnt(s, w=500, f=FB){ return `${w} ${s}px ${f}`; }
+function txt(s, x, y, o={}){
+  ctx.save();
+  ctx.font = fnt(o.s||28, o.w||500, o.f||FB);
+  ctx.fillStyle = o.c || C.fg; ctx.textAlign = o.a || "left"; ctx.textBaseline = o.b || "alphabetic";
+  if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+function tw(s, size, w=500, f=FB){ ctx.save(); ctx.font = fnt(size,w,f); const m = ctx.measureText(s).width; ctx.restore(); return m; }
+function wrap(s, maxW, size, w=500, f=FB){
+  ctx.save(); ctx.font = fnt(size,w,f);
+  const toks = s.match(/[⺀-鿿豈-﫿＀-￯　-〿]|[^\s⺀-鿿豈-﫿＀-￯　-〿]+|\s+/g) || [];
+  const lines = []; let cur = "";
+  for (const tk of toks){
+    const test = cur + tk;
+    if (ctx.measureText(test).width > maxW && cur.trim()){
+      lines.push(cur.trimEnd()); cur = tk.trimStart();
+    } else cur = test;
+  }
+  if (cur.trim()) lines.push(cur.trim());
+  ctx.restore(); return lines;
+}
+function para(s, x, y, maxW, o={}){
+  const size = o.s||26, lh = o.lh || size*1.45;
+  const lines = wrap(s, maxW, size, o.w||500, o.f||FB);
+  lines.forEach((ln,i) => txt(ln, x, y + i*lh, o));
+  return lines.length * lh;
+}
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function card(x,y,w,h,o={}){
+  rr(x,y,w,h,o.r??18); ctx.fillStyle = o.fill || C.panel; ctx.fill();
+  ctx.lineWidth = o.lw||2; ctx.strokeStyle = o.stroke || C.line; ctx.stroke();
+}
+function withA(a, fn){ if (a <= 0.001) return; ctx.save(); ctx.globalAlpha *= cl(a); fn(); ctx.restore(); }
+function arrow(x1,y1,x2,y2,col,w=3,head=12){
+  const a = Math.atan2(y2-y1, x2-x1);
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2 - Math.cos(a)*head*.6, y2 - Math.sin(a)*head*.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2 - head*Math.cos(a-0.45), y2 - head*Math.sin(a-0.45));
+  ctx.lineTo(x2 - head*Math.cos(a+0.45), y2 - head*Math.sin(a+0.45));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dim(x1,y1,x2,y2,label,col,o={}){
+  arrow((x1+x2)/2,(y1+y2)/2,x1,y1,col,2.5,11); arrow((x1+x2)/2,(y1+y2)/2,x2,y2,col,2.5,11);
+  const mx=(x1+x2)/2+(o.dx||0), my=(y1+y2)/2+(o.dy||0);
+  txt(label, mx, my, {s:o.s||24, w:600, f:FM, c:col, a:o.a||"center", b:"middle"});
+}
+function callout(ax, ay, bx, by, label, o={}){
+  const col = o.c || C.fg;
+  ctx.save(); ctx.strokeStyle = rgba(C.muted.startsWith("#")?C.muted:"#8693a6", .9); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ax,ay,5,0,7); ctx.fill(); ctx.restore();
+  const right = bx >= ax;
+  txt(label, bx + (right?10:-10), by, {s:o.s||26, w:600, c:col, a:right?"left":"right", b:"middle"});
+}
+function pill(x, y, label, o={}){
+  const s = o.s||22, w = tw(label, s, 700, FM) + 28;
+  rr(x, y, w, s+16, 10); ctx.fillStyle = o.bg || C.accent; ctx.fill();
+  txt(label, x+14, y+(s+16)/2+1, {s, w:700, f:FM, c:o.c||C.accent_ink, b:"middle"});
+  return w;
+}
+function dots(pts, col, r=6, glow=true){
+  ctx.save(); ctx.fillStyle = col;
+  if (glow){ ctx.shadowColor = col; ctx.shadowBlur = 14; }
+  for (const [x,y] of pts){ ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+  ctx.restore();
+}
+
+/* ---------- isometric 3D ---------- */
+function Iso(ox, oy, s){ const f = (x,y,z) => [ox + (x-y)*0.866*s, oy + (x+y)*0.5*s - z*s]; f.s = s; return f; }
+function isoFit(cx, cy, s, mx=50, my=30, mz=25){ return Iso(cx - (mx-my)*0.866*s, cy - ((mx+my)*0.5 - mz)*s, s); }
+const SH = {t:"rgba(255,255,255,.16)", r:"rgba(0,0,0,.24)"};
+function face(P, pts, fill, shade){
+  ctx.beginPath();
+  pts.forEach((p,i) => { const q = P(p[0],p[1],p[2]); i ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]); });
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+  if (shade){ ctx.fillStyle = shade; ctx.fill(); }
+  ctx.strokeStyle = C.edge; ctx.lineWidth = 1.3; ctx.stroke();
+}
+function box(P, x0,y0,z0,x1,y1,z1, col, o={}){
+  if (x1<=x0 || y1<=y0 || z1<=z0) return;
+  const f = o.faces || "tfr";
+  withA(o.a ?? 1, () => {
+    if (f.includes("f")) face(P, [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], col);
+    if (f.includes("r")) face(P, [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], col, SH.r);
+    if (f.includes("t")) face(P, [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], col, SH.t);
+  });
+}
+/* prism along x with a convex cross-section in (y,z) */
+function prismX(P, x0, x1, poly, col, o={}){
+  let cy=0, cz=0; poly.forEach(p=>{cy+=p[0]; cz+=p[1];}); cy/=poly.length; cz/=poly.length;
+  withA(o.a ?? 1, () => {
+    for (let i=0;i<poly.length;i++){
+      const a = poly[i], b = poly[(i+1)%poly.length];
+      let ny = (b[1]-a[1]), nz = -(b[0]-a[0]);
+      const mxy = (a[0]+b[0])/2 - cy, mz = (a[1]+b[1])/2 - cz;
+      if (ny*mxy + nz*mz < 0){ ny=-ny; nz=-nz; }
+      if (ny + nz > 0){
+        const shade = nz > Math.abs(ny) ? SH.t : null;
+        face(P, [[x0,a[0],a[1]],[x1,a[0],a[1]],[x1,b[0],b[1]],[x0,b[0],b[1]]], col, shade);
+      }
+    }
+    face(P, poly.map(p=>[x1,p[0],p[1]]), col, SH.r);
+  });
+}
+
+/* step list for process scenes */
+function steps(list, times, t, x, y, w){
+  let cur = 0; times.forEach((s,i) => { if (t >= s) cur = i; });
+  const rowH = Math.min(84, 720 / list.length);
+  list.forEach((st, i) => {
+    const yy = y + i*rowH, on = i === cur, done = i < cur;
+    withA(E(t, times[i]-0.6, times[i]) * 0.65 + 0.35, () => {
+      if (on){ rr(x-12, yy-8, w+24, rowH-8, 12); ctx.fillStyle = C.panel2; ctx.fill(); ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(x+20, yy+22, 19, 0, 7); ctx.fillStyle = on ? C.accent : done ? C.channel : C.panel2; ctx.fill();
+      txt(done ? "✓" : String(i+1), x+20, yy+23, {s:20, w:700, f:FM, c:on||done ? C.bg : C.muted, a:"center", b:"middle"});
+      const lines = wrap(L(st[0], st[1]), w-60, 23, on?600:500);
+      lines.slice(0,2).forEach((ln,k) => txt(ln, x+52, yy+22 + k*28, {s:23, w:on?600:500, c:on?C.fg:C.muted, b:"middle"}));
+    });
+  });
+  return cur;
+}
+
+/* ---------- 2D device drawings (local units, silicon surface at y = 0, +y down) ---------- */
+function M2(x0, y0, s){ return {X: x => x0 + x*s, Y: y => y0 + y*s, S: v => v*s, s}; }
+function rct(m, x, y, w, h, col, a=1, r=0){
+  if (a <= 0.001 || w <= 0 || h <= 0) return;
+  withA(a, () => { ctx.beginPath(); ctx.roundRect(m.X(x), m.Y(y), m.S(w), m.S(h), r); ctx.fillStyle = col; ctx.fill(); });
+}
+function poly(m, pts, col, a=1){
+  if (a <= 0.001) return;
+  withA(a, () => { ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(m.X(p[0]), m.Y(p[1])) : ctx.moveTo(m.X(p[0]), m.Y(p[1]))); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); });
+}
+function lbl(m, x, y, s, o={}){ withA(o.alpha ?? 1, () => txt(s, m.X(x), m.Y(y), Object.assign({s:21, w:600, a:"center", b:"middle"}, o, {alpha:null}))); }
+function co(m, ax, ay, bx, by, s, o={}){ withA(o.alpha ?? 1, () => callout(m.X(ax), m.Y(ay), m.X(bx), m.Y(by), s, Object.assign({s:21}, o))); }
+function flowDots(m, pts, t, n, col, a=1, speed=0.16){
+  if (a <= 0.001) return;
+  const seg = []; let tot = 0;
+  for (let i=1;i<pts.length;i++){ const d = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); seg.push(d); tot += d; }
+  const out = [];
+  for (let k=0;k<n;k++){
+    let u = ((t*speed + k/n) % 1) * tot, i = 0;
+    while (i < seg.length-1 && u > seg[i]){ u -= seg[i]; i++; }
+    const f = cl(u/seg[i]), p = pts[i], q = pts[i+1];
+    out.push([m.X(lerp(p[0],q[0],f)), m.Y(lerp(p[1],q[1],f))]);
+  }
+  withA(a, () => dots(out, col, Math.max(3.5, 5.5*m.s), true));
+}
+const DARKTXT = "#1a1305";
+
+/* Si LDMOS cross-section. stage: build step (process scene); labels, on, flow, field, gnd: 0..1 */
+function ldmos(x0, y0, s, o={}){
+  const m = M2(x0, y0, s), st = o.stage ?? 9, t = o.t || 0, k = i => cl(st - i), la = o.labels || 0;
+  const subH = lerp(170, 110, k(6)), bot = 230 + subH;
+  const pPlus = mix(C.epip, C.sub, .3), pEpi = mix(C.sub, C.epip, .2), pBody = mix(C.epip, C.sub, .5), nDrift = mix(C.epin, C.sub, .45);
+  rct(m, 0, 230, 1000, subH, pPlus);
+  rct(m, 0, 0, 1000, 230, pEpi);
+  rct(m, 0, 0, 95, 232, C.epip, k(1));
+  rct(m, 60, 0, 290, 125, pBody, k(3), [0,0,60,60]);
+  rct(m, 330, 0, 530, 64, nDrift, k(4), [0,0,26,26]);
+  rct(m, 95, 0, 110, 42, C.epin, k(4), [0,0,12,12]);
+  rct(m, 820, 0, 120, 56, C.epin, k(4), [0,0,16,16]);
+  if (o.on) rct(m, 205, 0, 125, 7, C.channel, o.on*k(4));
+  if (o.field > 0) withA(o.field*k(4), () => {
+    const g = ctx.createLinearGradient(m.X(330), 0, m.X(860), 0);
+    g.addColorStop(0, rgba(C.hole,.6)); g.addColorStop(1, rgba(C.hole,.12));
+    ctx.beginPath(); ctx.roundRect(m.X(330), m.Y(0), m.S(530), m.S(64), [0,0,26,26]); ctx.fillStyle = g; ctx.fill();
+  });
+  rct(m, 0, -170, 1000, 170, rgba(C.oxide, C.dark ? .10 : .14), k(5));
+  rct(m, 195, -9, 250, 9, C.oxide, k(2));
+  rct(m, 200, -72, 245, 63, C.poly, k(2), 6);
+  poly(m, [[380,-112],[480,-112],[480,-44],[660,-44],[660,-30],[466,-30],[466,-98],[380,-98]], C.metal, k(5));
+  rct(m, 30, -150, 140, 150, C.metal, k(6)); rct(m, 0, -170, 500, 22, C.metal, k(6)); rct(m, 400, -150, 30, 40, C.metal, k(6));
+  rct(m, 840, -150, 80, 150, C.metal, k(6)); rct(m, 780, -170, 220, 22, C.metal, k(6));
+  rct(m, 0, bot, 1000, 14, C.metal, k(6));
+  flowDots(m, [[150,22],[208,6],[330,6],[345,13],[820,13],[880,24]], t, 24, C.electron, (o.flow||0)*k(4));
+  if (o.gnd > 0) withA(o.gnd, () => {
+    arrow(m.X(20), m.Y(20), m.X(20), m.Y(bot-4), C.accent, 4, 14);
+    txt(L("低電感接地","low-inductance ground"), m.X(-20), m.Y(bot-40), {s:21, w:700, c:C.accent, a:"right", b:"middle"});
+  });
+  if (la > 0){
+    lbl(m, 560, 230 + subH/2, L("p+ 基板（接地）","p+ substrate (ground)"), {c:C.fg, alpha:la});
+    lbl(m, 600, 175, L("p− 磊晶","p− epi"), {c:C.fg, w:500, alpha:la});
+    lbl(m, 60, 120, "p+", {s:20, c:"#fff", alpha:la*k(1)});
+    if (!o.compact) co(m, 30, 175, -30, 175, L("p+ 沉降區","p+ sinker"), {alpha:la*k(1)});
+    lbl(m, 150, 21, "n+", {s:20, c:"#fff", alpha:la*k(4)});
+    lbl(m, 268, 92, L("p 本體","p-body"), {s:20, c:C.fg, alpha:la*k(3)});
+    lbl(m, 600, 45, L("n− 漂移區（LDD）","n− drift (LDD)"), {s:21, c:C.fg, alpha:la*k(4)});
+    lbl(m, 880, 28, "n+", {s:20, c:"#fff", alpha:la*k(4)});
+    lbl(m, 322, -40, L("閘極","Gate"), {s:22, w:700, c:DARKTXT, alpha:la*k(2)});
+    lbl(m, 640, -80, L("屏蔽場板","Shield plate"), {s:19, c:C.muted, alpha:la*k(5)});
+    lbl(m, 100, -195, L("源極 S","Source S"), {s:22, alpha:la*k(6)});
+    lbl(m, 890, -195, L("汲極 D","Drain D"), {s:22, alpha:la*k(6)});
+    lbl(m, 500, bot+32, L("背面金屬 = 源極","Backside metal = source"), {s:19, c:C.muted, alpha:la*k(6)});
+    if (o.on) lbl(m, 268, 24, L("通道","channel"), {s:16, c:C.fg, alpha:la*o.on});
+  }
+  return {m, bot};
+}
+
+/* GaN-on-SiC HEMT cross-section. stage: build step; labels, flow, field, fp, pinch: 0..1 */
+function ganHemt(x0, y0, s, o={}){
+  const m = M2(x0, y0, s), st = o.stage ?? 9, t = o.t || 0, k = i => cl(st - i), g = cl(st - 1), la = o.labels || 0;
+  const subH = lerp(190, 120, k(7)), bot = 202 + subH;
+  rct(m, 0, 202, 1000, subH, C.sic);
+  rct(m, 0, 190, 1000, 12, C.aln, cl(g*4));
+  rct(m, 0, 90, 1000, 100, mix(C.gan, C.sub, .4), cl(g*4-1));
+  rct(m, 0, 34, 1000, 56, C.gan, cl(g*4-2));
+  rct(m, 0, 0, 1000, 34, C.algan, cl(g*4-3));
+  rct(m, 0, 0, 30, 100, rgba(C.muted, .6), k(2)); rct(m, 970, 0, 30, 100, rgba(C.muted, .6), k(2));
+  const degA = cl(g*4-3);
+  if (degA > 0.01) withA(degA * .75, () => {
+    ctx.save(); ctx.shadowColor = C.electron; ctx.shadowBlur = 14; ctx.fillStyle = C.electron;
+    const x1 = k(2) > .5 ? 30 : 0, x2 = k(2) > .5 ? 970 : 1000, p = o.pinch || 0, gx0 = 332 - 24*p, gx1 = 360 + 24*p;
+    if (p > 0.02){ ctx.fillRect(m.X(x1), m.Y(36), m.S(gx0-x1), m.S(5)); ctx.fillRect(m.X(gx1), m.Y(36), m.S(x2-gx1), m.S(5)); }
+    else ctx.fillRect(m.X(x1), m.Y(36), m.S(x2-x1), m.S(5));
+    ctx.restore();
+  });
+  rct(m, 50, -46, 130, 72, C.gold, k(3), 6); rct(m, 820, -46, 130, 72, C.gold, k(3), 6);
+  rct(m, 180, -24, 640, 24, C.sin, k(4));
+  rct(m, 332, -66, 28, 66, C.gold, k(5)); rct(m, 286, -106, 128, 42, C.gold, k(5), 8);
+  rct(m, 180, -136, 640, 112, rgba(C.sin, .35), k(6));
+  rct(m, 60, -176, 110, 130, C.gold, k(6)); rct(m, 60, -190, 520, 18, C.gold, k(6)); rct(m, 500, -190, 80, 50, C.gold, k(6), 4);
+  rct(m, 830, -176, 110, 130, C.gold, k(6));
+  if (k(7) > 0){
+    rct(m, 88, 26, 54, bot-26, C.bg, k(7)); rct(m, 82, 26, 8, bot-26, C.gold, k(7)); rct(m, 140, 26, 8, bot-26, C.gold, k(7));
+    rct(m, 0, bot, 1000, 14, C.gold, k(7));
+  }
+  if (o.field > 0) withA(o.field, () => {
+    const spot = (x, r, a) => { const gx = m.X(x), gy = m.Y(6), R = m.S(r); const gr = ctx.createRadialGradient(gx,gy,0,gx,gy,R); gr.addColorStop(0, rgba(C.hole,a)); gr.addColorStop(1, rgba(C.hole,0)); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx,gy,R,0,7); ctx.fill(); };
+    const f = o.fp || 0;
+    spot(362, lerp(80, 52, f), lerp(.95, .55, f));
+    if (f > 0) spot(582, 52*f, .5*f);
+  });
+  if (o.flow > 0 && !(o.pinch > .5)) flowDots(m, [[120,38],[880,38]], t, 26, "#ffffff", o.flow*degA, .12);
+  if (la > 0){
+    lbl(m, 115, -212, L("源極 S","Source S"), {s:22, alpha:la*k(3)});
+    lbl(m, 885, -212, L("汲極 D","Drain D"), {s:22, alpha:la*k(3)});
+    lbl(m, 350, -85, "G", {s:24, w:700, c:DARKTXT, alpha:la*k(5)});
+    lbl(m, 690, -12, "SiN", {s:17, w:700, c:DARKTXT, alpha:la*k(4)});
+    if (o.compact){
+      lbl(m, 640, 17, "AlGaN", {s:18, c:C.fg, alpha:la*g});
+      lbl(m, 640, 64, L("GaN 通道","GaN channel"), {s:19, c:C.fg, alpha:la*g});
+      lbl(m, 640, 140, L("GaN 緩衝層","GaN buffer"), {s:19, c:C.fg, alpha:la*g});
+      lbl(m, 640, 202 + subH/2, L("SiC 基板","SiC substrate"), {s:20, c:C.fg, alpha:la});
+    } else {
+      const R = 1030;
+      co(m, 990, 17, R, 2, L("AlGaN 阻障層 ~20 nm","AlGaN barrier ~20 nm"), {alpha:la});
+      co(m, 990, 62, R, 62, L("GaN 通道","GaN channel"), {alpha:la});
+      co(m, 990, 140, R, 130, L("GaN 緩衝層（摻 Fe/C）","GaN buffer (Fe/C-doped)"), {alpha:la});
+      co(m, 990, 196, R, 196, L("AlN 成核層","AlN nucleation"), {alpha:la});
+      co(m, 990, 300, R, 290, L("SiC 基板（半絕緣）","SiC substrate (semi-insulating)"), {alpha:la});
+      co(m, 240, 39, -40, 39, L("2DEG 二維電子氣","2DEG"), {c:C.electron, alpha:la});
+      co(m, 450, -85, 470, -85, L("T 型閘極","T-gate"), {s:19, alpha:la*k(5)});
+      lbl(m, 540, -215, L("場板","Field plate"), {s:19, c:C.muted, alpha:la*k(6)});
+      co(m, 115, 300, -40, 300, L("背面穿孔接地","backside via to ground"), {alpha:la*k(7)});
+    }
+  }
+  return {m, bot};
+}
+
+/* small helpers for system scenes */
+function ampTri(x, y, h, col, label){
+  ctx.beginPath(); ctx.moveTo(x-h*.5, y-h*.55); ctx.lineTo(x+h*.55, y); ctx.lineTo(x-h*.5, y+h*.55); ctx.closePath();
+  ctx.fillStyle = C.panel2; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.stroke();
+  if (label) txt(label, x-h*.14, y+1, {s:Math.round(h*.2), w:700, f:FM, c:col, a:"center", b:"middle"});
+}
+function sine(x, y, w, amp, ph, col, lw=3){
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+  for (let i=0;i<=60;i++){ const u = i/60, yy = y + amp*Math.sin(u*Math.PI*4 + ph); i ? ctx.lineTo(x+u*w, yy) : ctx.moveTo(x+u*w, yy); }
+  ctx.stroke(); ctx.restore();
+}
+function antenna(x, y, t, col){
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x, y+60); ctx.lineTo(x, y-30); ctx.moveTo(x-26, y-55); ctx.lineTo(x, y-25); ctx.lineTo(x+26, y-55); ctx.stroke();
+  for (let i=0;i<3;i++){ const r = 30 + ((t*40 + i*30) % 90); ctx.globalAlpha = Math.max(0, 1 - r/120); ctx.beginPath(); ctx.arc(x, y-40, r, -0.7, 0.7); ctx.stroke(); }
+  ctx.restore();
+}
+function bullets(list, x, y, w, o={}){
+  let yy = y; const s = o.s || 23, lh = o.lh || 33;
+  list.forEach(b => {
+    ctx.beginPath(); ctx.arc(x+6, yy-7, 5, 0, 7); ctx.fillStyle = o.c || C.accent; ctx.fill();
+    yy += para(b, x+24, yy, w-24, {s, lh}) + (o.gap ?? 10);
+  });
+  return yy;
+}
+function tableDraw(t, rows, heads, colW, x0, y0, rh, o={}){
+  const cx = []; let acc = x0; colW.forEach(w => { cx.push(acc); acc += w; });
+  withA(E(t,0,0.8), () => {
+    rr(x0-10, y0-10, acc-x0+20, rh*(rows.length+1)+20, 16); ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
+    heads.forEach((h,i) => txt(h, cx[i]+18, y0+rh/2, {s:28, w:700, f:FD, c: (o.hc && o.hc[i]) || C.fg, b:"middle"}));
+    ctx.fillStyle = C.accent; ctx.fillRect(x0, y0+rh-3, acc-x0, 3);
+  });
+  (o.rowHl || []).forEach(([r, a]) => { if (a > 0) withA(a, () => { rr(x0, y0+rh*(r+1), acc-x0, rh, 10); ctx.fillStyle = rgba(C.accent,.13); ctx.fill(); }); });
+  (o.colHl || []).forEach(([c, a, col]) => { if (a > 0) withA(a, () => { rr(cx[c]-4, y0+rh, colW[c]+4, rh*rows.length, 10); ctx.fillStyle = rgba(col || C.channel,.13); ctx.fill(); }); });
+  rows.forEach((r, i) => {
+    const y = y0 + rh*(i+1), a = E(t, 0.8+i*0.35, 1.4+i*0.35);
+    withA(a, () => {
+      if (i>0){ ctx.fillStyle = C.line; ctx.fillRect(x0, y, acc-x0, 1.5); }
+      r.forEach((c, j) => {
+        const f = j > 0 && /^(~|\d|≈|—|<|>)/.test(c) ? FM : FB, s0 = j===0 ? 24 : 23, wt = j===0 ? 600 : 500;
+        let size = s0, ls = wrap(c, colW[j]-30, s0, wt, f);
+        if (ls.length > 1){ size = 20; ls = wrap(c, colW[j]-30, 20, wt, f); }
+        ls.slice(0,2).forEach((ln,kk) => txt(ln, cx[j]+18, y + rh/2 + (kk - (ls.length-1)/2)*25, {s:size, w:wt, c:j===0?C.muted:C.fg, b:"middle", f}));
+      });
+    });
+  });
+  return {cx, acc};
+}
+
+/* ================= scenes ================= */
+const SC = [];
+
+/* 1. intro */
+SC.push({ zh:"片頭", en:"Intro", dur:12,
+  cues:[[0,"射頻功率放大器（PA）是無線電發射端最後一級，也是最耗電的一級","The RF power amplifier, or PA, is the last and most power-hungry stage of a radio transmitter"],
+        [6,"這支影片比較兩種主力電晶體：矽 LDMOS 與氮化鎵 HEMT","This video compares the two workhorse transistors: silicon LDMOS and the gallium nitride HEMT"]],
+  draw(t){
+    withA(E(t,0.2,1.2), () => {
+      txt("LDMOS  vs  GaN", W/2, 235, {s:110, w:700, f:FD, a:"center"});
+      txt(L("射頻功率放大器（RF PA）的兩大主力電晶體","The two workhorse transistors of RF power amplifiers"), W/2, 310, {s:38, c:C.muted, a:"center"});
+    });
+    withA(E(t,1.2,2.2), () => { ldmos(170, 570, .62, {t, flow:1, on:1}); txt("Si LDMOS", 170+310, 410, {s:42, w:700, f:FD, a:"center", c:C.accent}); });
+    withA(E(t,2.2,3.2), () => { ganHemt(1130, 590, .62, {t, flow:1}); txt("GaN-on-SiC HEMT", 1130+310, 410, {s:42, w:700, f:FD, a:"center", c:C.channel}); });
+  }});
+
+/* 2. what a PA does */
+SC.push({ zh:"功率放大器做什麼", en:"What a PA does", dur:22,
+  cues:[[0,"PA 把小訊號放大成數十到數百瓦，送到天線","A PA boosts a small signal to tens or hundreds of watts and sends it to the antenna"],
+        [6,"直流電源送進來的能量，一部分變成射頻輸出，其餘變成熱","Part of the DC power becomes RF output; the rest turns into heat"],
+        [12,"所以重要指標是：輸出功率、增益、效率（PAE），以及線性度","So the key metrics are output power, gain, efficiency (PAE) and linearity"],
+        [17,"電晶體必須同時承受高電壓、大電流、高頻率，而且散熱要好","The transistor must handle high voltage, high current and high frequency, and shed heat well"]],
+  draw(t){
+    const y = 235;
+    withA(E(t,0,1), () => {
+      [[90,330,L("收發器","Transceiver")],[470,700,L("驅動級","Driver")],[1250,1500,L("濾波 / 雙工器","Filter / duplexer")]].forEach(b => {
+        card(b[0], y-55, b[1]-b[0], 110, {r:14}); txt(b[2], (b[0]+b[1])/2, y, {s:26, w:600, a:"center", b:"middle"});
+      });
+      arrow(330, y, 466, y, C.muted, 3); arrow(700, y, 836, y, C.muted, 3); arrow(1150, y, 1246, y, C.muted, 3); arrow(1500, y, 1610, y, C.muted, 3);
+      card(840, y-80, 310, 160, {r:16, stroke:C.accent, lw:3});
+      ampTri(995, y, 120, C.accent, "PA");
+      antenna(1680, y, t, C.channel);
+      sine(345, y-32, 110, 4, -t*6, C.electron, 2.5); sine(715, y-34, 110, 9, -t*6, C.electron, 2.5); sine(1160, y-48, 80, 24, -t*6, C.accent, 3);
+    });
+    if (t >= 17) {
+      const items = [L("高電壓","High voltage"), L("大電流","High current"), L("高頻","High frequency"), L("散熱好","Good heat removal")];
+      const ws = items.map(s => tw(s, 24, 700, FM) + 28), gap = 50, tot = ws.reduce((a,b)=>a+b,0) + gap*(items.length-1);
+      let x = W/2 - tot/2;
+      items.forEach((s, i) => withA(E(t, 17+i*0.4, 17.6+i*0.4), () => { pill(x, 350, s, {s:24}); if (i < items.length-1) txt("×", x + ws[i] + gap/2, 370, {s:30, w:700, c:C.muted, a:"center", b:"middle"}); x += ws[i] + gap; }));
+    }
+    withA(E(t,6,7), () => {
+      const x = 110, yy = 500;
+      txt(L("能量去哪裡？","Where does the power go?"), x, 460, {s:30, w:700, f:FD});
+      rr(x, yy, 220, 200, 12); ctx.fillStyle = rgba(C.electron,.22); ctx.fill();
+      txt(L("直流電源","DC supply"), x+110, yy+80, {s:26, w:700, a:"center", b:"middle"});
+      txt("V_DD × I_D", x+110, yy+125, {s:22, f:FM, c:C.muted, a:"center", b:"middle"});
+      arrow(x+230, yy+100, x+330, yy+100, C.muted, 4);
+      ampTri(x+400, yy+100, 110, C.accent, "PA");
+      arrow(x+465, yy+75, x+560, yy+35, C.accent, 4);
+      arrow(x+465, yy+125, x+560, yy+165, C.hole, 4);
+      rr(x+570, yy-10, 230, 90, 12); ctx.fillStyle = rgba(C.accent,.22); ctx.fill();
+      txt(L("射頻輸出","RF out"), x+685, yy+35, {s:26, w:700, a:"center", b:"middle"});
+      rr(x+570, yy+120, 230, 90, 12); ctx.fillStyle = rgba(C.hole,.22); ctx.fill();
+      txt(L("熱","Heat"), x+685, yy+165, {s:26, w:700, c:C.hole, a:"center", b:"middle"});
+      ctx.save(); ctx.strokeStyle = rgba(C.hole,.8); ctx.lineWidth = 3;
+      for (let i=0;i<3;i++){ const hx = x+820+i*24; ctx.beginPath(); for (let j=0;j<=20;j++){ const yy2 = yy+205 - j*4.5 - ((t*30)%9); const xx = hx + 5*Math.sin(j*0.8 + t*4 + i); j ? ctx.lineTo(xx, yy2) : ctx.moveTo(xx, yy2); } ctx.stroke(); }
+      ctx.restore();
+      txt(L("效率 η = P_out ÷ P_DC","Efficiency η = P_out ÷ P_DC"), x, yy+270, {s:24, f:FM, c:C.fg});
+    });
+    const cards = [
+      [L("輸出功率","Output power"), L("基地台每路數十到數百瓦","tens to hundreds of watts per base-station path"), C.accent],
+      [L("增益","Gain"), L("輸出 ÷ 輸入，用 dB 表示；增益越高，前級越省","output ÷ input in dB; more gain, smaller driver"), C.electron],
+      [L("效率 PAE","Efficiency PAE"), "(P_out − P_in) ÷ P_DC", C.channel],
+      [L("線性度","Linearity"), L("訊號不能變形，否則會干擾鄰近頻道（ACLR）","no distortion spilling into neighbour channels (ACLR)"), C.oxide]];
+    cards.forEach((c, i) => withA(E(t, 12+i*0.5, 13+i*0.5), () => {
+      const x = 1000 + (i%2)*420, yy = 440 + Math.floor(i/2)*215;
+      card(x, yy, 400, 195); ctx.fillStyle = c[2]; ctx.fillRect(x, yy, 7, 195);
+      txt(c[0], x+30, yy+48, {s:30, w:700, f:FD, c:c[2]});
+      para(c[1], x+30, yy+100, 345, {s:23, lh:32, f: i === 2 ? FM : FB});
+    }));
+  }});
+
+/* 3. LDMOS structure */
+SC.push({ zh:"LDMOS 結構", en:"LDMOS structure", dur:26,
+  cues:[[0,"LDMOS：橫向擴散 MOS，是做在矽上的功率 MOSFET","LDMOS, laterally diffused MOS, is a power MOSFET built in silicon"],
+        [6,"電子從 n+ 源極經過閘極下的 p 型通道，再穿過長長的 n− 漂移區到汲極","Electrons flow from the n+ source through the p-type channel under the gate, then across a long n− drift region to the drain"],
+        [13,"漂移區把高電壓分散開，讓元件能用 28–50 V 供電，崩潰電壓約 65–110 V","The drift region spreads the high voltage, so the device runs from 28–50 V supplies with about 65–110 V breakdown"],
+        [20,"p+ 沉降區把源極接到基板背面：直接接地、電感很低，不需要源極打線","A p+ sinker ties the source to the substrate backside: a direct, low-inductance ground with no source bond wires"]],
+  draw(t){
+    ldmos(470, 370, 1.0, {t, labels:E(t,0.5,2), on:E(t,6,7), flow:E(t,6,7.5), field:bump(t,13,14,19.5,20.5), gnd:E(t,20,21)});
+    withA(E(t,13,14), () => {
+      card(1530, 220, 340, 250);
+      txt(L("典型數值","Typical values"), 1556, 262, {s:26, w:700, f:FD, c:C.accent});
+      [["V_DD","28–50 V"],["BV_DSS","≈ 65–110 V"],["f",L("多在 < 4 GHz","mostly < 4 GHz")]].forEach((r,i) => {
+        txt(r[0], 1556, 315 + i*50, {s:23, w:600, f:FM, c:C.muted});
+        txt(r[1], 1690, 315 + i*50, {s:23, w:600, f:FM});
+      });
+    });
+    withA(bump(t,13.5,14.5,19.5,20.5), () => txt(L("高電壓分散在漂移區","high voltage spread across the drift"), 470+600, 370+110, {s:23, w:700, c:C.hole, a:"center"}));
+  }});
+
+/* 4. LDMOS strengths & limits */
+SC.push({ zh:"LDMOS 優點與限制", en:"LDMOS strengths & limits", dur:21,
+  cues:[[0,"LDMOS 的優點：成熟的 8 吋矽產線、成本低又耐用，二十多年來一直是基地台 PA 的主力","LDMOS strengths: mature 8-inch silicon fabs, low cost and ruggedness; it has been the base-station PA workhorse for over 20 years"],
+        [8,"限制來自矽本身：臨界電場低，必須用長漂移區耐壓，寄生電容就大","Its limits come from silicon itself: a low critical field needs a long drift region, which adds parasitic capacitance"],
+        [14,"因此功率密度約 1 W/mm，實用頻率大多在 4 GHz 以下","So power density is about 1 W/mm, and practical use is mostly below 4 GHz"]],
+  draw(t){
+    const s = .66, x0 = 120, y0 = 430;
+    withA(E(t,0,1), () => ldmos(x0, y0, s, {t, field:E(t,8,9), flow:1, on:1}));
+    withA(E(t,8.5,9.5), () => dim(x0+330*s, y0+90*s, x0+860*s, y0+90*s, L("長漂移區","long drift region"), C.hole, {dy:26, s:22}));
+    withA(E(t,14,15), () => { const w1 = pill(x0+40, 790, "~1 W/mm", {s:26}); pill(x0+80+w1, 790, L("< 4 GHz 為主","mostly < 4 GHz"), {s:26, bg:C.hole, c:"#fff"}); });
+    withA(E(t,0.5,1.5), () => {
+      card(900, 160, 910, 330); ctx.fillStyle = C.channel; ctx.fillRect(900, 160, 7, 330);
+      txt(L("優點","Strengths"), 935, 210, {s:32, w:700, f:FD, c:C.channel});
+      bullets([L("8 吋矽晶圓、成熟的 CMOS 類產線：成本低、產能大","8-inch silicon in mature CMOS-like fabs: low cost, big capacity"),
+               L("耐用：能承受嚴重的負載失配（高 VSWR）","Rugged: survives severe load mismatch (high VSWR)"),
+               L("技術成熟、線性好，搭配數位預失真容易修正","Mature and linear; easy to correct with digital predistortion")], 935, 262, 840, {c:C.channel});
+    });
+    withA(E(t,8,9), () => {
+      card(900, 510, 910, 330); ctx.fillStyle = C.hole; ctx.fillRect(900, 510, 7, 330);
+      txt(L("限制","Limits"), 935, 560, {s:32, w:700, f:FD, c:C.hole});
+      bullets([L("矽能隙 1.12 eV，臨界電場只有 ~0.3 MV/cm","Silicon: 1.12 eV bandgap, critical field only ~0.3 MV/cm"),
+               L("長漂移區 → 輸出電容大 → 頻率與頻寬受限","Long drift → large output capacitance → limited frequency and bandwidth"),
+               L("功率密度約 1 W/mm，實用頻率多在 4 GHz 以下","About 1 W/mm; mostly used below 4 GHz")], 935, 612, 840, {c:C.hole});
+    });
+  }});
+
+/* 5. GaN HEMT structure */
+SC.push({ zh:"GaN HEMT 結構", en:"GaN HEMT structure", dur:28,
+  cues:[[0,"GaN HEMT：高電子遷移率電晶體，通常長在碳化矽（SiC）基板上","The GaN HEMT, a high-electron-mobility transistor, is usually grown on a silicon carbide substrate"],
+        [6,"由下往上：碳化矽基板、氮化鋁成核層、氮化鎵緩衝層與通道，最上面是約 20 nm 的氮化鋁鎵阻障層","From the bottom: SiC substrate, AlN nucleation layer, GaN buffer and channel, and on top an AlGaN barrier about 20 nm thick"],
+        [14,"在氮化鋁鎵與氮化鎵的介面，自然形成一層二維電子氣，不需要摻雜就能導電","At the AlGaN/GaN interface a two-dimensional electron gas forms by itself and conducts with no doping"],
+        [21,"蕭特基 T 型閘極控制電子氣；場板壓低閘極邊緣的電場；背面穿孔把源極接地","A Schottky T-gate controls the electron gas; field plates soften the peak field at the gate edge; backside vias ground the source"]],
+  draw(t){
+    ganHemt(470, 390, 1.0, {t, labels:E(t,6,8), flow:E(t,14,15.5), field:E(t,21.5,22.5), fp:E(t,23.5,25.5)});
+    withA(bump(t,14,15,20.5,21.5), () => txt(L("2DEG：電子密度約 10¹³ /cm²","2DEG: about 10¹³ electrons per cm²"), 470+500, 390+120, {s:24, w:700, c:C.electron, a:"center"}));
+    withA(E(t,21.5,22.5), () => txt(L("閘極邊緣電場最強 → 場板把它分散","peak field at the gate edge → the field plate spreads it"), 470+500, 390+120, {s:24, w:700, c:C.hole, a:"center"}));
+  }});
+
+/* 6. polarization & 2DEG */
+function bandEc(x, xi){ return x < xi ? lerp(270, 385, (x-800)/(xi-800)) : 650 - 240*(1 - Math.exp(-(x-xi)/125)); }
+SC.push({ zh:"2DEG 從哪裡來", en:"Where the 2DEG comes from", dur:23,
+  cues:[[0,"為什麼不摻雜也有電子？因為氮化物是極性晶體","Why are there electrons without doping? Because nitrides are polar crystals"],
+        [5,"氮化鋁鎵的自發極化，加上晶格拉伸造成的壓電極化，在介面留下正的固定電荷","AlGaN's spontaneous polarization, plus piezoelectric polarization from strain, leaves a fixed positive charge at the interface"],
+        [12,"這些正電荷把電子吸到介面，形成一個低於費米能階的三角形量子井","That charge pulls electrons to the interface, into a triangular quantum well that dips below the Fermi level"],
+        [17,"電子密度約每平方公分 10 的 13 次方，遷移率接近 2000，所以又快、電流又大","Sheet density is about ten to the thirteen per square centimetre and mobility near 2000: fast, with high current"]],
+  draw(t){
+    const x0 = 110, w = 540;
+    withA(E(t,0,1), () => {
+      ctx.fillStyle = C.algan; ctx.fillRect(x0, 250, w, 160);
+      ctx.fillStyle = C.gan; ctx.fillRect(x0, 410, w, 300);
+      txt("AlGaN", x0+20, 284, {s:28, w:700, f:FD, c:C.fg});
+      txt("GaN", x0+20, 690, {s:28, w:700, f:FD, c:C.fg});
+      txt(L("Ga 面成長方向 ↑","Ga-face growth ↑"), x0+w-16, 690, {s:20, c:C.fg, a:"right"});
+    });
+    withA(E(t,5,6), () => {
+      arrow(x0+190, 290, x0+190, 395, C.accent, 5, 16); txt("P_SP", x0+205, 345, {s:24, w:700, f:FM, c:C.accent, b:"middle"});
+      arrow(x0+380, 290, x0+380, 395, C.accent, 5, 16); txt("P_PE", x0+395, 345, {s:24, w:700, f:FM, c:C.accent, b:"middle"});
+    });
+    withA(E(t,6.5,7.5), () => {
+      for (let i=0;i<11;i++) txt("+", x0+30+i*50, 403, {s:26, w:700, f:FM, c:C.hole, a:"center", b:"middle"});
+      txt(L("+σ 極化電荷","+σ charge"), x0+w+14, 400, {s:18, w:700, c:C.hole, b:"middle"});
+    });
+    withA(E(t,12,13), () => {
+      const pts = []; for (let i=0;i<22;i++) pts.push([x0+18+i*25 + 3*Math.sin(t*3+i), 428 + 3*Math.cos(t*4+i*1.7)]);
+      dots(pts, C.electron, 6);
+      txt("2DEG", x0+w+14, 432, {s:20, w:700, c:C.electron, b:"middle"});
+    });
+    const bx0 = 800, bx1 = 1800, by0 = 190, by1 = 740, xi = 1080, yF = 545;
+    withA(E(t,10,11.5), () => {
+      ctx.fillStyle = rgba(C.algan, .14); ctx.fillRect(bx0, by0, xi-bx0, by1-by0);
+      txt("AlGaN", (bx0+xi)/2, by0+30, {s:26, w:700, f:FD, a:"center"});
+      txt("GaN", (xi+bx1)/2, by0+30, {s:26, w:700, f:FD, a:"center"});
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(bx0, by1); ctx.lineTo(bx1, by1); ctx.stroke();
+      txt(L("能量 ↑","energy ↑"), bx0+10, by1-12, {s:20, c:C.muted});
+      txt(L("深度 →","depth →"), bx1, by1+30, {s:20, c:C.muted, a:"right"});
+      ctx.save(); ctx.setLineDash([10,8]); ctx.strokeStyle = C.fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx0, yF); ctx.lineTo(bx1, yF); ctx.stroke(); ctx.restore();
+      txt("E_F", bx1-10, yF-14, {s:24, w:700, f:FM, a:"right"});
+    });
+    const pr = E(t,12,14.5);
+    if (pr > 0){
+      const xe = lerp(bx0, bx1, pr);
+      withA(E(t,13.5,15), () => {
+        ctx.beginPath(); let started = false, lx = xi;
+        for (let x = xi; x <= Math.min(xe, bx1); x += 4){ const y = bandEc(x, xi); if (y > yF){ if (!started){ ctx.moveTo(x, yF); started = true; } ctx.lineTo(x, y); lx = x; } else if (started) break; }
+        if (started){ ctx.lineTo(lx, yF); ctx.closePath(); ctx.fillStyle = rgba(C.electron, .55); ctx.fill(); }
+      });
+      ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.beginPath();
+      for (let x = bx0; x <= xe; x += 4){
+        const y = bandEc(x, xi);
+        if (x === bx0) ctx.moveTo(x, y);
+        else if (x - 4 < xi && x >= xi){ ctx.lineTo(xi, bandEc(xi-0.01, xi)); ctx.lineTo(xi, bandEc(xi, xi)); ctx.lineTo(x, y); }
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+      withA(E(t,14,15), () => {
+        txt("E_C", bx1-10, bandEc(bx1, xi)-18, {s:24, w:700, f:FM, c:C.accent, a:"right"});
+        dim(xi-40, bandEc(xi-0.01, xi), xi-40, bandEc(xi, xi), "ΔE_C", C.muted, {dx:-54, s:22});
+        callout(xi+22, 610, xi+170, 685, L("三角形量子井 = 2DEG","triangular well = 2DEG"), {c:C.electron, s:22});
+      });
+    }
+    if (t >= 17){
+      const items = ["n_s ≈ 1×10¹³ cm⁻²", "µ ≈ 1500–2000 cm²/V·s", L("常開型：V_th ≈ −2 ~ −4 V","normally on: V_th ≈ −2 to −4 V")];
+      const ws = items.map(s => tw(s, 24, 700, FM) + 28), gap = 30, tot = ws.reduce((a,b)=>a+b,0) + gap*(items.length-1);
+      let x = W/2 - tot/2;
+      items.forEach((s, i) => { withA(E(t, 17+i*0.5, 17.6+i*0.5), () => pill(x, 790, s, {s:24, bg: i === 2 ? C.oxide : C.accent, c: i === 2 ? "#fff" : C.accent_ink})); x += ws[i] + gap; });
+    }
+  }});
+
+/* 7. materials */
+function matRows(){ return [
+  [L("能隙 (eV)","Bandgap (eV)"), "1.12", "1.42", "3.4", "3.26"],
+  [L("臨界電場 (MV/cm)","Critical field (MV/cm)"), "0.3", "0.4", "3.3", "3.0"],
+  [L("電子遷移率 (cm²/V·s)","Electron mobility (cm²/V·s)"), "1350", "8500", L("1200；2DEG ~2000","1200; 2DEG ~2000"), "700"],
+  [L("飽和速度 (10⁷ cm/s)","Saturation velocity (10⁷ cm/s)"), "1.0", "1.0", "2.5", "2.0"],
+  [L("熱導率 (W/cm·K)","Thermal conductivity (W/cm·K)"), "1.5", "0.5", "1.3", "~4.5"]]; }
+SC.push({ zh:"材料比較", en:"Materials", dur:25,
+  cues:[[0,"把半導體材料放在一起比較","Let's compare the semiconductor materials"],
+        [4,"氮化鎵的能隙約 3.4 eV，是矽的三倍；臨界電場約 3.3 MV/cm，是矽的十倍以上","GaN's bandgap is about 3.4 eV, three times silicon's; its critical field, about 3.3 MV/cm, is more than ten times higher"],
+        [12,"同樣的電壓只需要很短的距離，寄生電容小、頻率更高；電壓高，每毫米的功率也更大","The same voltage fits in a much shorter distance, so parasitics shrink and frequency rises; higher voltage also means more power per millimetre"],
+        [19,"碳化矽基板的導熱是矽的三倍左右，把熱快速帶走","The silicon carbide substrate conducts heat about three times better than silicon, pulling the heat away"]],
+  draw(t){
+    tableDraw(t, matRows(), [L("材料特性（典型值）","Property (typical)"), "Si", "GaAs", "GaN", "4H-SiC"], [560, 240, 240, 360, 240], 140, 160, 72,
+      {hc:[C.fg, C.fg, C.fg, C.channel, C.fg], rowHl:[[0, bump(t,4,5,11.5,12)], [1, bump(t,4,5,11.5,12)], [4, E(t,19,20)]], colHl:[[3, E(t,4,5)*(1-E(t,18.5,19.5)), C.channel], [4, E(t,19,20), C.accent]]});
+    withA(E(t,12,13), () => {
+      txt(L("承受同樣電壓所需的漂移距離","Drift length needed to hold the same voltage"), 140, 675, {s:26, w:700, f:FD});
+      txt("Si", 140, 730, {s:26, w:700, f:FM, b:"middle"});
+      rr(260, 712, 1100*E(t,12,14), 36, 8); ctx.fillStyle = C.fin; ctx.fill();
+      txt("GaN", 140, 790, {s:26, w:700, f:FM, c:C.channel, b:"middle"});
+      rr(260, 772, 100*E(t,12.5,13.5), 36, 8); ctx.fillStyle = C.channel; ctx.fill();
+      withA(E(t,14,15), () => { txt("≈ 1/11", 380, 791, {s:24, w:700, f:FM, c:C.channel, b:"middle"}); txt(L("→ 電容更小、頻率更高、每毫米功率更大","→ less capacitance, higher frequency, more power per mm"), 520, 791, {s:24, w:600, b:"middle"}); });
+    });
+  }});
+
+/* 8. LDMOS process */
+const LD_STEPS = [
+  ["p+ 矽基板 + p− 磊晶層","p+ silicon substrate + p− epi layer"],
+  ["p+ 沉降區（植入或溝槽），連到基板","p+ sinker (implant or trench) down to the substrate"],
+  ["閘極氧化層 + 多晶矽閘極","Gate oxide + polysilicon gate"],
+  ["p 本體：對齊閘極邊緣植入，再橫向擴散（雙擴散）","p-body: implanted at the gate edge, then diffused sideways (double diffusion)"],
+  ["n− 漂移區（LDD）+ n+ 源極 / 汲極","n− drift (LDD) + n+ source / drain"],
+  ["屏蔽場板（接源極），降低回授電容 C_gd","Source-connected shield plate cuts feedback capacitance C_gd"],
+  ["厚金屬導線、晶圓薄化、背面金屬 = 源極","Thick metal, wafer thinning, backside metal = source"]];
+const LD_T = [0, 3.5, 7, 10.5, 14.5, 18.5, 22];
+SC.push({ zh:"LDMOS 製程", en:"LDMOS process", dur:26,
+  cues:[[0,"LDMOS 在一般矽產線就能做，從 p+ 基板和 p− 磊晶層開始","LDMOS runs in a standard silicon fab, starting from a p+ substrate with a p− epi layer"],
+        [7,"關鍵是雙擴散：p 本體對齊閘極邊緣植入，再橫向擴散到閘極下方，形成很短的通道","The key is double diffusion: the p-body is implanted at the gate edge, then diffused sideways under it to form a short channel"],
+        [14.5,"接著做輕摻雜的漂移區、源極汲極，以及接源極的屏蔽場板，降低回授電容","Then the lightly doped drift region, source and drain, and a source-connected shield that cuts feedback capacitance"],
+        [22,"最後薄化晶圓，背面鍍金屬當作源極","Finally the wafer is thinned and its backside metallised as the source"]],
+  draw(t){
+    const cur = steps(LD_STEPS, LD_T, t, 70, 170, 640);
+    const st = cur + E(t, LD_T[cur], LD_T[cur]+1.4), s = .92, x0 = 880, y0 = 410;
+    ldmos(x0, y0, s, {t, stage:st, labels:E(t,0.3,1.3), compact:true, on: cur >= 6 ? E(t,23,24) : 0, flow: cur >= 6 ? E(t,23,24.5) : 0});
+    const X = x => x0 + x*s, Y = y => y0 + y*s;
+    if (cur === 3) withA(bump(t,10.6,11.2,13.6,14.4), () => {
+      for (let i=0;i<5;i++) arrow(X(75 + i*28), Y(-150), X(75 + i*28), Y(-14), C.epip, 3, 11);
+      txt(L("硼植入","boron implant"), X(130), Y(-175), {s:22, w:700, c:C.epip, a:"center"});
+      withA(E(t,12,13), () => { arrow(X(205), Y(70), X(320), Y(70), C.fg, 3, 12); txt(L("橫向擴散","lateral diffusion"), X(262), Y(100), {s:18, w:600, a:"center"}); });
+    });
+    if (cur === 4) withA(bump(t,14.6,15.2,17.6,18.4), () => {
+      for (let i=0;i<8;i++) arrow(X(470 + i*48), Y(-150), X(470 + i*48), Y(-14), C.epin, 3, 11);
+      txt(L("磷 / 砷植入","phosphorus / arsenic implant"), X(640), Y(-175), {s:22, w:700, c:C.epin, a:"center"});
+    });
+  }});
+
+/* 9. GaN process */
+const GN_STEPS = [
+  ["半絕緣 4H-SiC 基板（4–6 吋）","Semi-insulating 4H-SiC substrate (4–6 inch)"],
+  ["MOCVD 磊晶：AlN → GaN 緩衝層 → GaN 通道 → AlGaN","MOCVD epi: AlN → GaN buffer → GaN channel → AlGaN"],
+  ["元件隔離：離子佈植或台面蝕刻","Isolation: ion implant or mesa etch"],
+  ["歐姆接觸 Ti/Al/Ni/Au，約 850 °C 快速退火","Ohmic contacts Ti/Al/Ni/Au, ~850 °C rapid anneal"],
+  ["SiN 鈍化層：抑制表面陷阱與電流崩塌","SiN passivation: tames surface traps and current collapse"],
+  ["蕭特基 T 型閘極（Ni/Au，閘長 0.1–0.5 µm）","Schottky T-gate (Ni/Au, gate length 0.1–0.5 µm)"],
+  ["第二層 SiN + 場板（接源極）","Second SiN + source-connected field plate"],
+  ["薄化到 ~100 µm、背面穿孔、鍍金接地","Thin to ~100 µm, backside vias, gold ground plane"]];
+const GN_T = [0, 3.5, 8, 11.5, 15, 18.5, 22.5, 26];
+SC.push({ zh:"GaN HEMT 製程", en:"GaN HEMT process", dur:30,
+  cues:[[0,"GaN HEMT 多在 4 吋或 6 吋的化合物半導體產線製作，從半絕緣碳化矽基板開始","GaN HEMTs are made in 4- or 6-inch compound-semiconductor fabs, starting from semi-insulating silicon carbide"],
+        [3.5,"用 MOCVD 依序長出氮化鋁、氮化鎵緩衝層與通道、氮化鋁鎵阻障層；電子氣在這一步就形成了","MOCVD grows AlN, the GaN buffer and channel, then the AlGaN barrier; the electron gas exists from this step on"],
+        [11.5,"接著做歐姆接觸並高溫退火，再蓋上氮化矽鈍化層，減少表面陷阱造成的電流崩塌","Next come annealed ohmic contacts and a silicon nitride passivation that limits current collapse from surface traps"],
+        [18.5,"然後做 T 型閘極與場板，最後薄化晶圓、蝕刻背面穿孔，鍍金接地","Then the T-gate and field plates; finally the wafer is thinned, vias are etched through the back, and gold grounds the source"]],
+  draw(t){
+    const cur = steps(GN_STEPS, GN_T, t, 70, 170, 640);
+    const st = cur === 1 ? 1 + sg(t, GN_T[1], GN_T[1]+3.8) : cur + E(t, GN_T[cur], GN_T[cur]+1.4);
+    ganHemt(860, 420, .92, {t, stage:st, labels:E(t,0.3,1.3), compact:true, flow: cur >= 7 ? E(t,27,28) : 0});
+    if (cur === 1) withA(bump(t,3.6,4.2,7.4,8), () => txt(L("MOCVD 約 1000 °C","MOCVD at ~1000 °C"), 860+460, 420-60, {s:24, w:700, c:C.accent, a:"center"}));
+    if (cur === 3) withA(bump(t,11.6,12.2,14.4,15), () => txt(L("約 850 °C 退火 → 金屬穿過 AlGaN 接到 2DEG","~850 °C anneal → metal reaches the 2DEG through AlGaN"), 860+460, 420-90, {s:22, w:700, c:C.accent, a:"center"}));
+  }});
+
+/* 10. Doherty & back-off */
+function envelope(u){ return Math.abs(0.42 + 0.22*Math.sin(u*7.1) + 0.17*Math.sin(u*13.3+1) + 0.12*Math.sin(u*23.7+2) + 0.07*Math.sin(u*41+0.5)); }
+function effB(d){ return 0.785 * Math.pow(10, d/20); }
+function effD(d){ const v = Math.pow(10, d/20); return v < 0.5 ? 1.5708*v : 1.5708*v*v/(3*v-1); }
+SC.push({ zh:"Doherty 與效率", en:"Doherty & efficiency", dur:26,
+  cues:[[0,"4G、5G 的 OFDM 訊號峰均比約 7–8 dB，PA 大部分時間都在比峰值低很多的功率工作","4G and 5G OFDM signals have a peak-to-average ratio of about 7–8 dB, so the PA spends most of its time well below peak power"],
+        [8,"一般 PA 在低功率時效率很差，所以基地台用 Doherty 架構：主放大器加上峰值放大器","A normal PA is inefficient at back-off, so base stations use the Doherty architecture: a main amplifier plus a peaking amplifier"],
+        [15,"峰值放大器只在大訊號時開啟，讓效率在退回 6 dB 時仍然很高","The peaking amplifier turns on only for large signals, keeping efficiency high even 6 dB below peak"],
+        [20,"再加上數位預失真（DPD）修正非線性；LDMOS 和 GaN 都用這一套","Digital predistortion (DPD) then corrects the nonlinearity; LDMOS and GaN both use this recipe"]],
+  draw(t){
+    const px0 = 100, px1 = 880, py0 = 190, py1 = 450, sc = py1 - py0 - 20;
+    withA(E(t,0,1), () => {
+      card(px0-20, py0-40, px1-px0+40, py1-py0+70, {r:14});
+      txt(L("OFDM 訊號包絡","OFDM signal envelope"), px0, py0-6, {s:24, w:700, f:FD});
+      ctx.beginPath(); ctx.moveTo(px0, py1);
+      for (let x = px0; x <= px1; x += 3){ const u = (x - px0)/140 + t*0.6; ctx.lineTo(x, py1 - envelope(u)*sc); }
+      ctx.lineTo(px1, py1); ctx.closePath(); ctx.fillStyle = rgba(C.electron,.35); ctx.fill();
+      const ya = py1 - .474*sc, yp = py1 - 1.0*sc;
+      ctx.save(); ctx.setLineDash([8,6]); ctx.lineWidth = 2; ctx.strokeStyle = C.channel; ctx.beginPath(); ctx.moveTo(px0, ya); ctx.lineTo(px1-70, ya); ctx.stroke();
+      ctx.strokeStyle = C.hole; ctx.beginPath(); ctx.moveTo(px0, yp); ctx.lineTo(px1-70, yp); ctx.stroke(); ctx.restore();
+      txt(L("平均","average"), px0+6, ya-14, {s:20, w:700, c:C.channel});
+      txt(L("峰值","peak"), px0+6, yp+24, {s:20, w:700, c:C.hole});
+      dim(px1-30, yp, px1-30, ya, "", C.accent);
+      rr(px1-300, (ya+yp)/2-18, 250, 36, 8); ctx.fillStyle = C.panel; ctx.fill(); txt("PAPR ≈ 7–8 dB", px1-50, (ya+yp)/2, {s:22, w:700, f:FM, c:C.accent, a:"right", b:"middle"});
+    });
+    const lev = envelope(t*0.6 + 780/140), peakOn = cl((lev - 0.5)/0.2);
+    withA(E(t,8,9), () => {
+      const y = 715, my = 625, py = 805;
+      txt(L("Doherty 架構","Doherty architecture"), px0, 560, {s:24, w:700, f:FD});
+      arrow(px0, y, 190, y, C.muted, 3);
+      ctx.beginPath(); ctx.arc(205, y, 12, 0, 7); ctx.fillStyle = C.muted; ctx.fill();
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(205, y); ctx.lineTo(205, my); ctx.lineTo(320, my); ctx.moveTo(205, y); ctx.lineTo(205, py); ctx.lineTo(250, py); ctx.stroke();
+      ampTri(380, my, 100, C.accent, L("主","Main"));
+      card(250, py-22, 110, 44, {r:8}); txt("λ/4", 305, py, {s:20, w:700, f:FM, a:"center", b:"middle"});
+      withA(.35 + .65*peakOn, () => ampTri(520, py, 100, C.hole, L("峰值","Peak")));
+      ctx.strokeStyle = C.muted; ctx.beginPath(); ctx.moveTo(436, my); ctx.lineTo(560, my); ctx.moveTo(680, my); ctx.lineTo(760, my); ctx.lineTo(760, py); ctx.lineTo(576, py); ctx.stroke();
+      card(560, my-22, 120, 44, {r:8}); txt("λ/4", 620, my, {s:20, w:700, f:FM, a:"center", b:"middle"});
+      ctx.beginPath(); ctx.arc(760, y, 10, 0, 7); ctx.fillStyle = C.muted; ctx.fill();
+      arrow(760, y, 860, y, C.muted, 3);
+      txt(L("天線","antenna"), 870, y, {s:20, c:C.muted, b:"middle"});
+      txt(L("AB 類","class AB"), 380, my+76, {s:18, c:C.muted, a:"center"});
+      txt(L("C 類","class C"), 520, py+72, {s:18, c:C.muted, a:"center"});
+    });
+    const ex = d => 1080 + (d+12)/12*700, ey = e => 760 - e/0.8*500;
+    withA(E(t,8,9), () => {
+      txt(L("效率 vs 輸出退回","Efficiency vs output back-off"), 1000, 210, {s:26, w:700, f:FD});
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex(-12), ey(.8)); ctx.lineTo(ex(-12), ey(0)); ctx.lineTo(ex(0)+20, ey(0)); ctx.stroke();
+      [-12,-9,-6,-3,0].forEach(d => txt(d + " dB", ex(d), ey(0)+30, {s:19, f:FM, c:C.muted, a:"center"}));
+      [0,.2,.4,.6,.8].forEach(e => { txt(Math.round(e*100) + "%", ex(-12)-12, ey(e), {s:19, f:FM, c:C.muted, a:"right", b:"middle"}); ctx.fillStyle = C.line; ctx.fillRect(ex(-12), ey(e), 700, 1); });
+      txt(L("輸出功率（相對峰值）→","output power (vs peak) →"), ex(0), ey(0)+62, {s:19, c:C.muted, a:"right"});
+      const curve = (fn, col, pr, lw) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); for (let d = -12; d <= -12 + 12*pr + 1e-6; d += 0.1){ const x = ex(d), y = ey(fn(d)); d === -12 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); } ctx.stroke(); ctx.restore(); };
+      curve(effB, C.muted, E(t,9,11), 4);
+      withA(E(t,9,10), () => txt(L("一般 B 類 PA","plain class-B PA"), ex(-9.5), ey(effB(-9.5))+38, {s:21, w:600, c:C.muted}));
+      if (t >= 15){
+        curve(effD, C.accent, E(t,15,17.5), 5);
+        withA(E(t,16.5,17.5), () => {
+          ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle = C.channel; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex(-6), ey(0)); ctx.lineTo(ex(-6), ey(.8)); ctx.stroke(); ctx.restore();
+          dots([[ex(-6), ey(effD(-6))]], C.accent, 8); dots([[ex(-6), ey(effB(-6))]], C.muted, 7, false);
+          txt("Doherty ≈ 78%", ex(-6)+14, ey(effD(-6))-22, {s:22, w:700, f:FM, c:C.accent});
+          txt("≈ 39%", ex(-6)+14, ey(effB(-6))+6, {s:20, w:700, f:FM, c:C.muted, b:"middle"});
+          txt(L("（理想值）","(ideal)"), ex(-6)+14, ey(effD(-6))+8, {s:18, c:C.muted});
+        });
+      }
+      withA(E(t,20,21), () => { const lab = L("+ DPD 數位預失真 → 線性度","+ DPD digital predistortion → linearity"); pill(ex(0) - tw(lab, 21, 700, FM) - 28, ey(.1), lab, {s:21, bg:C.oxide, c:"#fff"}); });
+    });
+  }});
+
+/* 11. applications by frequency */
+const fx = f => 170 + (Math.log10(f) + 1) / 3 * 1580;
+SC.push({ zh:"應用與頻率", en:"Applications by frequency", dur:26,
+  cues:[[0,"依頻率來看應用：LDMOS 主要在 4 GHz 以下","By frequency: LDMOS covers mainly below 4 GHz"],
+        [5,"像是廣播發射機、2.45 GHz 的工業加熱與電漿，以及 3 GHz 以下的基地台","such as broadcast transmitters, 2.45 GHz industrial heating and plasma, and base stations below 3 GHz"],
+        [12,"GaN 涵蓋很寬：從 L 波段一路到毫米波，包括 3.5 GHz 的 5G 大規模 MIMO、雷達與衛星通訊","GaN spans a wide range from L-band to millimetre wave, including 3.5 GHz 5G massive MIMO, radar and satellite links"],
+        [20,"手機裡的 PA 則多半是砷化鎵 HBT：功率小、電壓低，是另一個世界","Phone PAs are mostly gallium arsenide HBTs: low power, low voltage, a different world"]],
+  draw(t){
+    const ay = 250;
+    withA(E(t,0,1), () => {
+      ctx.fillStyle = C.muted; ctx.fillRect(fx(0.1), ay, fx(100)-fx(0.1), 3);
+      [[0.1,"100 MHz"],[0.3,"300 MHz"],[1,"1 GHz"],[3,"3 GHz"],[10,"10 GHz"],[30,"30 GHz"],[100,"100 GHz"]].forEach(([f,s]) => {
+        ctx.fillRect(fx(f)-1.5, ay-10, 3, 23); txt(s, fx(f), ay-24, {s:20, w:600, f:FM, c:C.muted, a:"center"});
+      });
+    });
+    const bar = (f1, f2, y, col, label, a, dashTo) => withA(a, () => {
+      const g = ctx.createLinearGradient(fx(f1), 0, fx(f2*1.2), 0); g.addColorStop(0, col); g.addColorStop(.85, col); g.addColorStop(1, rgba(col, 0));
+      rr(fx(f1), y, fx(f2*1.2)-fx(f1), 44, 10); ctx.fillStyle = g; ctx.fill();
+      txt(label, fx(f1)+16, y+23, {s:23, w:700, c:DARKTXT, b:"middle"});
+      if (dashTo){ ctx.save(); ctx.setLineDash([10,8]); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(fx(f2*1.2), y+22); ctx.lineTo(fx(dashTo), y+22); ctx.stroke(); ctx.restore();
+        txt(L("研發中","research"), fx(dashTo), y+60, {s:18, c:col, a:"right"}); }
+    });
+    bar(0.1, 3.8, 290, C.accent, "Si LDMOS", E(t,0.5,1.5));
+    bar(0.5, 40, 350, C.channel, "GaN HEMT", E(t,12,13), 100);
+    bar(0.6, 6, 410, C.muted, L("GaAs HBT（手機 PA）","GaAs HBT (phone PA)"), E(t,20,21));
+    const apps = [
+      [0.088, 0.86, L("FM / 電視廣播","FM / TV broadcast"), 0, C.accent, 5],
+      [0.6, 2.7, L("2G–5G 基地台 ≤ 2.7 GHz","2G–5G base stations ≤ 2.7 GHz"), 1, C.accent, 5.6],
+      [2.4, 2.5, L("2.45 GHz 加熱 / 電漿","2.45 GHz heating / plasma"), 3, C.accent, 6.2],
+      [3.3, 5.0, L("5G 中頻 大規模 MIMO","5G mid-band massive MIMO"), 0, C.channel, 12.5],
+      [2, 12, L("雷達 S / C / X 波段","Radar S / C / X band"), 2, C.channel, 13.2],
+      [12, 40, L("衛星 Ku / Ka","Satellite Ku / Ka"), 0, C.channel, 13.9],
+      [24, 43, L("5G 毫米波","5G mmWave"), 1, C.channel, 14.6]];
+    apps.forEach(([f1, f2, s, lane, col, t0]) => withA(E(t, t0, t0+0.7), () => {
+      const y = 535 + lane*95, x1 = fx(f1), x2 = Math.max(fx(f2), x1+6);
+      ctx.fillStyle = col; ctx.fillRect(x1, y, x2-x1, 6); ctx.fillRect(x1, y-10, 3, 26); ctx.fillRect(x2-3, y-10, 3, 26);
+      txt(s, (x1+x2)/2, y+40, {s:22, w:600, a:"center", b:"middle"});
+    }));
+  }});
+
+/* 12. versus table */
+function vsRows(){ return [
+  [L("材料能隙","Bandgap"), "Si 1.12 eV", "GaN 3.4 eV"],
+  [L("典型供電","Typical supply"), "28–50 V", "28–50 V"],
+  [L("功率密度","Power density"), "~1 W/mm", L("~4–8 W/mm（實驗紀錄 >40）","~4–8 W/mm (lab record >40)")],
+  [L("實用頻率","Useful frequency"), L("主要 < 4 GHz","mostly < 4 GHz"), L("L 波段 → 毫米波","L-band → mm-wave")],
+  [L("頻寬","Bandwidth"), L("較窄：輸出電容大","narrower: large output capacitance"), L("較寬：電容小、阻抗高","wider: low capacitance, high impedance")],
+  [L("晶圓與成本","Wafer & cost"), L("8 吋矽，成本低","8-inch Si, low cost"), L("4–6 吋 SiC，成本較高","4–6-inch SiC, higher cost")],
+  [L("散熱","Heat"), L("矽 ~1.5 W/cm·K","Si ~1.5 W/cm·K"), L("SiC ~4.5 W/cm·K，但熱點更集中","SiC ~4.5 W/cm·K, but hotter spots")],
+  [L("耐用度","Ruggedness"), L("非常耐負載失配","very tolerant of mismatch"), L("好；需注意閘極與溫度","good; watch the gate and temperature")],
+  [L("可靠度課題","Reliability issues"), L("熱載子造成參數漂移","hot-carrier drift"), L("陷阱 → 電流崩塌","traps → current collapse")]]; }
+SC.push({ zh:"LDMOS vs GaN", en:"LDMOS vs GaN", dur:26,
+  cues:[[0,"總結 LDMOS 與 GaN 的差別","To sum up LDMOS versus GaN"],
+        [4,"兩者供電電壓相近，但 GaN 的功率密度高好幾倍、電容更小，所以頻率更高、頻寬更寬","Both run from similar supplies, but GaN packs several times more power per millimetre with less capacitance, so it reaches higher frequency and wider bandwidth"],
+        [13,"LDMOS 的強項是成本、產能和耐用；GaN 要付出較高的晶圓成本，並處理電流崩塌與散熱","LDMOS wins on cost, capacity and ruggedness; GaN pays with costlier wafers and must manage current collapse and heat"],
+        [20,"選擇的關鍵是：頻率、頻寬和每瓦成本","The choice comes down to frequency, bandwidth and cost per watt"]],
+  draw(t){
+    tableDraw(t, vsRows(), [L("項目","Item"), "Si LDMOS", "GaN-on-SiC HEMT"], [380, 620, 680], 120, 150, 70,
+      {hc:[C.fg, C.accent, C.channel], rowHl:[[2, bump(t,4,5,12.4,13)], [3, bump(t,4,5,12.4,13)], [4, bump(t,4,5,12.4,13)], [5, bump(t,13,14,19.4,20)], [7, bump(t,13,14,19.4,20)], [8, bump(t,13,14,19.4,20)]]});
+  }});
+
+/* 13. what's next */
+SC.push({ zh:"下一步", en:"What's next", dur:15,
+  cues:[[0,"下一步：矽基氮化鎵降低成本，氮化鈧鋁阻障與 N 極性氮化鎵衝向更高頻，鑽石基板加強散熱","Next: GaN-on-silicon to cut cost, ScAlN barriers and N-polar GaN for higher frequency, and diamond substrates for heat"],
+        [9,"6G 的 7–24 GHz 頻段會是 GaN 的下一個主場；LDMOS 則持續守住低頻與成本","The 7–24 GHz band for 6G is GaN's next arena, while LDMOS keeps the low-frequency, low-cost end"]],
+  draw(t){
+    const nodes = [
+      [L("矽基氮化鎵","GaN-on-Si"), L("8 吋矽晶圓，降低成本","8-inch Si wafers, lower cost"), C.channel],
+      ["ScAlN · N-polar", L("更高電子密度，衝向毫米波","more charge, toward mm-wave"), C.oxide],
+      [L("鑽石散熱","Diamond cooling"), L("GaN-on-diamond 降低熱阻","GaN-on-diamond cuts thermal resistance"), C.electron],
+      ["6G FR3", "7–24 GHz", C.accent],
+      ["LDMOS", L("守住 < 3 GHz 與 RF 能量應用","holds < 3 GHz and RF energy"), C.hole]];
+    const y = 470, x0 = 200, dx = 380;
+    withA(E(t,0,1), () => { ctx.fillStyle = C.line; ctx.fillRect(x0, y-3, dx*4*E(t,0,4), 6); });
+    nodes.forEach((n, i) => withA(E(t, 0.3+i*0.8, 1+i*0.8), () => {
+      const x = x0 + i*dx;
+      ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fillStyle = n[2]; ctx.fill();
+      txt(n[0], x, y-60, {s:34, w:700, f:FD, a:"center"});
+      wrap(n[1], 320, 22).forEach((ln,k) => txt(ln, x, y+70+k*30, {s:22, c:C.muted, a:"center"}));
+    }));
+    withA(E(t,9,10), () => txt(L("頻率 · 頻寬 · 每瓦成本 → 決定用哪一種","Frequency · bandwidth · cost per watt → decide which one wins"), W/2, 760, {s:34, w:700, f:FD, c:C.accent, a:"center"}));
+  }});
+
+/* 14. sources & credits */
+const SOURCES = () => [
+  ["Cripps 2006", "S. C. Cripps, RF Power Amplifiers for Wireless Communications, 2nd ed., Artech House"],
+  ["Proc. IEEE 2008", "U. K. Mishra, L. Shen, T. E. Kazior, Y.-F. Wu, GaN-based RF power devices and amplifiers"],
+  ["JAP 1999", "O. Ambacher et al., 2DEGs induced by spontaneous and piezoelectric polarization in AlGaN/GaN"],
+  ["DRC 2006", "Y.-F. Wu et al., 40-W/mm double field-plated GaN HEMTs"],
+  ["Proc. IRE 1936", "W. H. Doherty, A new high efficiency power amplifier for modulated waves"],
+  [L("廠商資料","Vendors"), L("LDMOS 與 GaN 元件的資料手冊與應用筆記","LDMOS and GaN device datasheets and application notes")]];
+SC.push({ zh:"資料來源", en:"Sources & credits", dur:12,
+  cues:[[0,"資料來源：Cripps 的射頻功率放大器專書、IEEE 期刊與會議論文，以及元件廠商的資料手冊","Sources: Cripps's book on RF power amplifiers, IEEE journal and conference papers, and device datasheets"],
+        [7,"本影片由 Masa TU 製作，2026 年，MIT 專案","Created by Masa TU, 2026, MIT project"]],
+  draw(t){
+    const x0 = 140, y0 = 190, rh = 80, src = SOURCES();
+    src.forEach((s, i) => withA(E(t, 0.3+i*0.35, 0.9+i*0.35), () => {
+      const y = y0 + i*rh;
+      txt(s[0], x0, y, {s:28, w:700, f:FD, c:C.accent, b:"middle"});
+      txt(s[1], x0+280, y, {s:25, c:C.fg, b:"middle"});
+      if (i < src.length-1){ ctx.fillStyle = C.line; ctx.fillRect(x0, y+rh/2, W-2*x0, 1.5); }
+    }));
+    withA(E(t,3,4), () => txt(L("＊數值為典型或約略值，僅供教學比較。","* Values are typical or approximate. For teaching only."), x0, y0 + src.length*rh, {s:20, c:C.muted, b:"middle"}));
+    withA(E(t,7,8), () => {
+      txt(L("製作：Masa TU","Created by Masa TU"), W/2, 830, {s:56, w:700, f:FD, c:C.accent, a:"center"});
+      txt("2026 · MIT project", W/2, 892, {s:30, c:C.muted, a:"center"});
+    });
+  }});
+
+
+/* ================= timeline ================= */
+let starts = [], TOTAL = 0;
+function layout(){ starts = []; TOTAL = 0; SC.forEach(s => { starts.push(TOTAL); TOTAL += s.dur; }); }
+layout();
+let T = 0, playing = false, speed = 1, cc = true;
+function sceneAt(tt){ let i = 0; for (let k=0;k<SC.length;k++) if (tt >= starts[k]) i = k; return i; }
+
+function background(){
+  ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = rgba(C.muted.length===7?C.muted:"#8693a6", C.dark ? .08 : .12);
+  for (let x=40; x<W; x+=48) for (let y=40; y<H; y+=48) ctx.fillRect(x, y, 2, 2);
+}
+function header(i, t){
+  const s = SC[i];
+  const n = String(i+1).padStart(2,"0");
+  pill(60, 46, n + " / " + SC.length, {s:22});
+  txt(L(s.zh, s.en), 60 + tw(n + " / " + SC.length, 22, 700, FM) + 50, 76, {s:44, w:700, f:FD, b:"middle"});
+  txt("LDMOS · GaN · RF PA", W-60, 76, {s:24, w:500, f:FM, c:C.muted, a:"right", b:"middle"});
+}
+function subtitle(i, t){
+  if (!cc) return;
+  const cues = SC[i].cues; let c = null;
+  for (const q of cues) if (t >= q[0]) c = q;
+  if (!c) return;
+  const s = L(c[1], c[2]), a = E(t, c[0], c[0]+0.35);
+  const lines = wrap(s, 1560, 34, 500);
+  const lh = 48, h = lines.length*lh + 28;
+  let w = 0; lines.forEach(ln => w = Math.max(w, tw(ln, 34, 500)));
+  withA(a, () => {
+    rr(W/2 - w/2 - 30, H - 40 - h, w + 60, h, 14); ctx.fillStyle = "rgba(8,12,18,.78)"; ctx.fill();
+    lines.forEach((ln, k) => txt(ln, W/2, H - 40 - h + 14 + lh/2 + k*lh + 2, {s:34, w:500, c:"#f4f7fb", a:"center", b:"middle"}));
+  });
+}
+function render(){
+  const i = sceneAt(T), t = T - starts[i], s = SC[i];
+  background();
+  ctx.save(); s.draw(t); ctx.restore();
+  header(i, t);
+  const fin = Math.max(1 - cl(t/0.5), cl((t - (s.dur - 0.4))/0.4));
+  if (fin > 0){ ctx.fillStyle = rgba(C.bg, fin); ctx.fillRect(0, 0, W, H); }
+  subtitle(i, t);
+  ctx.fillStyle = C.accent; ctx.fillRect(0, H-5, W*(T/TOTAL), 5);
+}
+
+/* ================= UI ================= */
+const $ = id => document.getElementById(id);
+const seek = $("seek"), playBtn = $("play"), big = $("bigplay"), timeEl = $("time"), chap = $("chapters");
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+function buildChapters(){
+  chap.innerHTML = "";
+  SC.forEach((s, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.textContent = String(i+1).padStart(2,"0") + " " + L(s.zh, s.en);
+    b.addEventListener("click", () => { T = starts[i] + 0.01; resetNarration(); sync(); narrate(); });
+    chap.appendChild(b);
+  });
+  const m = $("marks"); m.innerHTML = "";
+  starts.slice(1).forEach(st => { const i = document.createElement("i"); i.style.left = (st/TOTAL*100) + "%"; m.appendChild(i); });
+}
+function uiText(){
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.title = L("LDMOS vs GaN · 射頻功率放大器電晶體動畫影片", "LDMOS vs GaN: RF power amplifier transistors, animated video");
+  $("h-title").firstChild.nodeValue = L("LDMOS vs GaN", "LDMOS vs GaN");
+  $("h-sub").textContent = L("射頻功率放大器電晶體 · 結構 · 物理 · 製程 · 應用", "RF power amplifier transistors · structure · physics · process · applications");
+  $("lang-lab").textContent = lang === "zh" ? "EN" : "中文";
+  $("lang").setAttribute("aria-label", L("Switch to English", "切換為中文"));
+  $("theme").setAttribute("aria-label", L("切換色彩主題", "Switch colour theme"));
+  $("rec-lab").textContent = recorder ? L("停止錄製", "Stop recording") : L("錄製 WebM", "Record WebM");
+  $("fs").setAttribute("aria-label", L("全螢幕", "Full screen"));
+  $("cc").setAttribute("aria-label", L("字幕", "Subtitles"));
+  $("narr-lab").textContent = L("旁白", "Voice");
+  $("dl").innerHTML = L('下載有配音的 MP4：<a href="rf_pa_ldmos_gan_zh.mp4" download>中文版</a> · <a href="rf_pa_ldmos_gan_en.mp4" download>英文版</a> · 其他影片：<a href="index.html">5nm · 3nm · 2nm 電晶體</a> · <a href="bcd-soi-pmic.html">BCD-SOI PMIC</a>',
+                        'Download narrated MP4: <a href="rf_pa_ldmos_gan_zh.mp4" download>Chinese</a> · <a href="rf_pa_ldmos_gan_en.mp4" download>English</a> · More videos: <a href="index.html">5 nm · 3 nm · 2 nm transistors</a> · <a href="bcd-soi-pmic.html">BCD-SOI PMIC</a>');
+  $("narr").title = L("中文/英文語音旁白（跟隨語言切換）", "Chinese / English voice narration (follows the language button)");
+  $("hint-x").setAttribute("aria-label", L("關閉", "Close"));
+  $("credit").textContent = L("資料來源：Cripps《RF Power Amplifiers for Wireless Communications》、Mishra 等 Proc. IEEE 2008、Ambacher 等 JAP 1999、Wu 等 DRC 2006、Doherty 1936、廠商資料手冊 · 製作：Masa TU · 2026 · MIT project", "Sources: Cripps, RF Power Amplifiers for Wireless Communications; Mishra et al., Proc. IEEE 2008; Ambacher et al., JAP 1999; Wu et al., DRC 2006; Doherty 1936; vendor datasheets · Created by Masa TU · 2026 · MIT project");
+  $("note").textContent = L("🔊 旁白：用瀏覽器內建語音朗讀字幕，語言跟著中文/EN 切換，旁白念完才進下一句 · 空白鍵播放/暫停 · ← → 跳 5 秒 · 點章節跳轉 · 「錄製 WebM」會從頭播一次並下載影片檔（錄製時請保持此分頁在前景；錄出的影片不含語音）",
+                            "Space play/pause · ← → skip 5 s · click a chapter to jump · “Record WebM” plays once from the start and downloads a video file (keep this tab in front while recording; the recording has no voice) · 🔊 Voice reads the captions with the browser's built-in speech, follows the language button, and waits for each line to finish");
+  buildChapters(); sync();
+}
+function sync(){
+  T = cl(T, 0, TOTAL);
+  seek.value = Math.round(T/TOTAL*10000);
+  timeEl.textContent = fmt(T) + " / " + fmt(TOTAL);
+  playBtn.textContent = playing ? "❚❚" : "▶";
+  playBtn.setAttribute("aria-label", playing ? L("暫停","Pause") : L("播放","Play"));
+  big.hidden = playing || recorder != null;
+  const i = sceneAt(T);
+  [...chap.children].forEach((b,k) => b.classList.toggle("on", k === i));
+  render();
+}
+
+/* ================= narration (Web Speech API) ================= */
+const synth = window.speechSynthesis || null;
+const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley)\b/i;
+let voices = [];
+function loadVoices(){ if (synth) voices = synth.getVoices().filter(v => !NOVELTY.test(v.name)); }
+if (synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
+function pickVoice(){
+  const want = lang === "zh" ? [/^zh[-_]TW/i, /^zh[-_]Hant/i, /^cmn[-_]TW/i, /^zh[-_]HK/i, /^zh/i] : [/^en[-_]US/i, /^en[-_]GB/i, /^en/i];
+  for (const re of want){
+    const pool = voices.filter(v => re.test(v.lang));
+    if (!pool.length) continue;
+    const local = pool.filter(v => v.localService !== false), use = local.length ? local : pool;
+    return use.find(v => v.default) || use[0];
+  }
+  return null;
+}
+function speechText(s){
+  const zh = lang === "zh";
+  s = s.replace(/（[A-Za-z0-9 .\-]+）/g, "").replace(/\s*\((?:PAE|DPD|PA|HEMT|LDMOS|2DEG|SiC)\)/g, "");
+  s = s.replace(/\b1 W\/mm/g, zh ? "1 瓦每毫米" : "1 watt per millimetre").replace(/\b(HEMT|HBT|PA)s\b/g, (w, a) => a.split("").join(" ") + "s").replace(/LDMOS/g, "L D MOS").replace(/\b(PAE|PAPR|DPD|MMIC|VSWR|HEMT|OFDM|MOCVD|HBT|IEEE|RF|DC|PA)\b/g, w => w.split("").join(" "));
+  s = s.replace(/([np])\+/g, "$1 plus").replace(/([np])−/g, zh ? "$1 負" : "$1 minus");
+  if (zh){
+    s = s.replace(/AlGaN/g, "氮化鋁鎵").replace(/ScAlN/g, "氮化鈧鋁").replace(/AlN/g, "氮化鋁").replace(/GaN/g, "氮化鎵").replace(/SiC/g, "碳化矽").replace(/GaAs/g, "砷化鎵").replace(/2DEG/g, "二維電子氣")
+      .replace(/W\/mm/g, "瓦每毫米").replace(/GHz/g, "G 赫茲").replace(/(\d)\s*dB/g, "$1 分貝").replace(/MV\/cm/g, "百萬伏每公分").replace(/(\d)\s*eV/g, "$1 電子伏特")
+      .replace(/(\d)\s*V\b/g, "$1 伏").replace(/(\d)\s*nm/g, "$1奈米").replace(/µm/g, "微米").replace(/°C/g, "度").replace(/\//g, " ");
+    return s.replace(/(\d)\s*–\s*(\d)/g, "$1到$2").replace(/−\s*/g, "減").replace(/\+(\d)/g, "加$1")
+      .replace(/[~≈]\s*/g, "約").replace(/×/g, "乘").replace(/>\s*/g, "大於").replace(/「|」|“|”/g, "");
+  }
+  s = s.replace(/AlGaN/g, "aluminum gallium nitride").replace(/ScAlN/g, "scandium aluminum nitride").replace(/AlN/g, "aluminum nitride").replace(/GaN/g, "gan").replace(/SiC/g, "silicon carbide").replace(/GaAs/g, "gallium arsenide").replace(/2DEG/g, "two D E G")
+    .replace(/W\/mm/g, "watts per millimetre").replace(/GHz/g, "gigahertz").replace(/(\d)\s*dB/g, "$1 decibels").replace(/MV\/cm/g, "megavolts per centimetre").replace(/(\d)\s*eV/g, "$1 electron volts")
+    .replace(/(\d)\s*V\b/g, "$1 volts").replace(/(\d)\s*nm\b/g, "$1 nanometres").replace(/µm/g, "micrometres").replace(/°C/g, "degrees C").replace(/\//g, " and ");
+  return s.replace(/(\d)\s*–\s*(\d)/g, "$1 to $2").replace(/−\s*/g, "minus ").replace(/\+(\d)/g, "plus $1")
+    .replace(/[~≈]\s*/g, "about ").replace(/(\d)\s*×/g, "$1 times").replace(/×/g, " times ").replace(/>\s*/g, "more than ");
+}
+let narr = false, nSpeaking = false, spokenKey = null, playToken = 0, speechOk = false;
+function stopSpeech(){ playToken++; nSpeaking = false; if (synth && (synth.speaking || synth.pending)) synth.cancel(); }
+function speak(text){
+  if (!synth){ showHint(); return; }
+  const my = ++playToken;
+  const u = new SpeechSynthesisUtterance(speechText(text));
+  u.lang = lang === "zh" ? "zh-TW" : "en-US";
+  const v = pickVoice(); if (v) u.voice = v;
+  u.rate = cl(speed, 0.6, 1.8);
+  let started = false;
+  const done = () => { if (my === playToken) nSpeaking = false; };
+  u.onstart = () => { started = speechOk = true; };
+  u.onend = u.onerror = done;
+  nSpeaking = true;
+  setTimeout(done, 3000 + u.text.length * (lang === "zh" ? 320 : 110) / u.rate);
+  setTimeout(() => { if (!started && !speechOk && my === playToken) showHint(); }, 2500);
+  if (synth.paused) synth.resume();
+  synth.speak(u);
+}
+function cueIndex(i, t){ let ci = -1; SC[i].cues.forEach((q,k) => { if (t >= q[0]) ci = k; }); return ci; }
+function narrActive(){ return narr && !recorder; }
+function narrate(){
+  if (!narrActive() || !playing) return;
+  const i = sceneAt(T), t = T - starts[i], ci = cueIndex(i, t);
+  if (ci < 0) return;
+  const key = i + ":" + ci + ":" + lang;
+  if (key === spokenKey) return;
+  spokenKey = key;
+  const q = SC[i].cues[ci];
+  speak(L(q[1], q[2]));
+}
+/* time the picture may run to while the current line is still being spoken */
+function holdLimit(){
+  const i = sceneAt(T), t = T - starts[i], cues = SC[i].cues;
+  let b = SC[i].dur - 0.45;
+  for (const q of cues) if (q[0] > t + 1e-6){ b = Math.min(b, q[0]); break; }
+  return starts[i] + b - 0.001;
+}
+function resetNarration(){ stopSpeech(); spokenKey = null; }
+let hintShown = false;
+function showHint(){
+  if (hintShown) return; hintShown = true;
+  const ua = navigator.userAgent, items = [];
+  if (/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/.test(ua)) items.push(L("你正在 App 內建瀏覽器中：請按 ⋯ →「用瀏覽器開啟」", "You are in an in-app browser: tap ⋯ → “Open in browser”"));
+  if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) items.push(L("iPhone 請關閉側邊的靜音開關", "iPhone: turn off the silent switch"));
+  items.push(L("把媒體音量調大", "Turn up the media volume"));
+  items.push(L("建議用 Chrome / Edge（電腦、Android）或 Safari（iPhone）；Android 可在 設定 → 文字轉語音 安裝中文或英文語音", "Use Chrome / Edge (desktop, Android) or Safari (iPhone); on Android install a voice in Settings → Text-to-speech"));
+  const h = $("hint");
+  h.querySelector("b").textContent = L("聽不到旁白？", "Can't hear the narration?");
+  const ul = h.querySelector("ul"); ul.innerHTML = "";
+  items.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  h.hidden = false;
+}
+function setPlay(p){
+  if (p && T >= TOTAL - 0.01) T = 0;
+  playing = p; last = performance.now();
+  if (!p) resetNarration();
+  sync();
+  if (p) narrate();   /* first utterance inside the click (iPhone needs a user gesture) */
+}
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.1, (now - last)/1000); last = now;
+  if (playing){
+    let nt = T + dt*speed;
+    if (narrActive() && nSpeaking) nt = Math.min(nt, Math.max(T, holdLimit()));
+    T = nt;
+    if (T >= TOTAL){ T = TOTAL; playing = false; if (recorder) stopRec(); }
+    sync(); narrate();
+  }
+  requestAnimationFrame(loop);
+}
+playBtn.addEventListener("click", () => setPlay(!playing));
+big.addEventListener("click", () => setPlay(true));
+cv.addEventListener("click", () => { if (!recorder) setPlay(!playing); });
+seek.addEventListener("input", () => { T = seek.value/10000*TOTAL; resetNarration(); sync(); });
+$("speed").addEventListener("change", e => { speed = +e.target.value; });
+$("cc").addEventListener("click", e => { cc = !cc; e.currentTarget.setAttribute("aria-pressed", cc); render(); });
+$("fs").addEventListener("click", () => { const p = $("player"); if (document.fullscreenElement) document.exitFullscreen(); else p.requestFullscreen?.(); });
+$("lang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; try { localStorage.setItem("lang", lang); } catch(e){} resetNarration(); uiText(); narrate(); });
+$("narr").addEventListener("click", e => {
+  narr = !narr; e.currentTarget.setAttribute("aria-pressed", narr);
+  try { localStorage.setItem("narr", narr ? "1" : "0"); } catch(err){}
+  resetNarration();
+  if (narr){
+    if (playing) narrate();
+    else if (synth){ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); }  /* unlock speech on iPhone */
+  }
+});
+$("hint-x").addEventListener("click", () => { $("hint").hidden = true; });
+if (/\bLine\//i.test(navigator.userAgent) && !/[?&]openExternalBrowser=1/.test(location.search))
+  location.replace(location.pathname + "?openExternalBrowser=1" + location.hash);
+$("theme").addEventListener("click", () => {
+  const dark = C.dark; const next = dark ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch(e){}
+  readColors(); render();
+});
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { readColors(); render(); });
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if (e.target.tagName === "SELECT") return;
+  if (e.code === "Space"){ e.preventDefault(); if (!recorder) setPlay(!playing); }
+  else if (e.code === "ArrowRight" && e.target !== seek){ T += 5; sync(); }
+  else if (e.code === "ArrowLeft" && e.target !== seek){ T -= 5; sync(); }
+});
+
+/* recording */
+let recorder = null, chunks = [];
+function stopRec(){ if (recorder && recorder.state !== "inactive") recorder.stop(); }
+$("rec").addEventListener("click", () => {
+  if (recorder){ playing = false; stopRec(); return; }
+  if (!window.MediaRecorder || !cv.captureStream){ alert(L("這個瀏覽器不支援錄製，請改用 Chrome 或 Edge。","This browser can't record; please use Chrome or Edge.")); return; }
+  const types = ["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
+  const stream = cv.captureStream(30);
+  chunks = [];
+  recorder = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:8e6} : {});
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, {type:"video/webm"}), url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "rf-pa-ldmos-gan.webm"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    recorder = null; $("rec").classList.remove("rec-on"); uiText();
+  };
+  speed = 1; $("speed").value = "1"; T = 0;
+  recorder.start(1000); $("rec").classList.add("rec-on"); uiText();
+  setPlay(true);
+});
+
+/* test hook */
+window.__video = { seek(tt){ T = tt; sync(); }, total: () => TOTAL, starts: () => starts.slice(), setLang(l){ lang = l; uiText(); }, meta(){ return SC.map((s,i) => ({start:starts[i], dur:s.dur, cues:s.cues.map(q => ({t:q[0], say:speechText(L(q[1], q[2]))}))})); }, frame(tt){ T = tt; render(); return cv.toDataURL("image/jpeg", 0.93); }, spoken(){ return SC.flatMap(s => s.cues.map(q => speechText(L(q[1], q[2])))); } };
+
+readColors(); uiText(); requestAnimationFrame(loop);
+if (document.fonts) document.fonts.ready.then(() => render());
+})();
+</script>
+</body>
+</html>

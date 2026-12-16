@@ -1,9 +1,9 @@
-"""Render index.html into a narrated 1080p MP4 (Chinese or English voice-over).
+"""Render a video page into a narrated 1080p MP4 (Chinese or English voice-over).
 
-Usage:  python tools/make_mp4.py zh|en [fps]
+Usage:  python tools/make_mp4.py zh|en [page.html] [fps]      (page defaults to index.html)
 Needs:  playwright (with Chrome), edge-tts, ffmpeg on PATH. edge-tts sends the caption text to
         Microsoft's online speech service.
-Output: transistor_5nm_3nm_2nm_<lang>.mp4 next to index.html
+Output: index.html -> transistor_5nm_3nm_2nm_<lang>.mp4; other pages -> <page_name>_<lang>.mp4, next to the page
 
 Timing: each caption line gets its own time slot. If the voice is longer than the slot, the
 picture holds just before the next caption (or before the scene's fade-out) until the line ends.
@@ -14,13 +14,16 @@ import edge_tts
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LANG = sys.argv[1] if len(sys.argv) > 1 else "zh"
-FPS = int(sys.argv[2]) if len(sys.argv) > 2 else 30
+ARGS = sys.argv[1:]
+LANG = ARGS[0] if ARGS else "zh"
+PAGE = next((a for a in ARGS[1:] if a.endswith(".html")), "index.html")
+FPS = next((int(a) for a in ARGS[1:] if a.isdigit()), 30)
+STEM = "transistor_5nm_3nm_2nm" if PAGE == "index.html" else pathlib.Path(PAGE).stem.replace("-", "_")
 VOICE = {"zh": "zh-TW-HsiaoChenNeural", "en": "en-US-AriaNeural"}[LANG]
-WORK = ROOT / "tools" / f"_build_{LANG}"
+WORK = ROOT / "tools" / (f"_build_{LANG}" if PAGE == "index.html" else f"_build_{STEM}_{LANG}")
 WORK.mkdir(parents=True, exist_ok=True)
-OUT = ROOT / f"transistor_5nm_3nm_2nm_{LANG}.mp4"
-TMP = ROOT / f"transistor_5nm_3nm_2nm_{LANG}.part.mp4"  # renamed to OUT at the end (OUT may be open in a player)
+OUT = ROOT / f"{STEM}_{LANG}.mp4"
+TMP = ROOT / f"{STEM}_{LANG}.part.mp4"  # renamed to OUT at the end (OUT may be open in a player)
 LEAD, TAIL, FADE = 0.3, 0.5, 0.45  # s before voice, gap after voice, scene fade-out length
 
 
@@ -45,7 +48,7 @@ def main():
         browser = p.chromium.launch(channel="chrome")
         page = browser.new_page(viewport={"width": 1400, "height": 1000})
         page.add_init_script(f"localStorage.setItem('lang','{LANG}');localStorage.setItem('theme','dark')")
-        page.goto((ROOT / "index.html").as_uri(), wait_until="domcontentloaded", timeout=120000)
+        page.goto((ROOT / PAGE).as_uri(), wait_until="domcontentloaded", timeout=120000)
         page.wait_for_function("window.__video", timeout=60000)
         page.evaluate("Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 15000))])")
         page.wait_for_timeout(1000)
